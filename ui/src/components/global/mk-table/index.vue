@@ -333,6 +333,11 @@ defineExpose({ clearSelection, tableRef })
 </template>
 
 <style scoped lang="scss">
+/* 分页条数下拉文案随语言变化，预留足够宽度避免“20件/ページ”等文案被截断。 */
+:deep(.el-pagination .el-select) {
+  width: 130px;
+}
+
 /* 表体顶部插槽：自然占位并固定在滚动区域顶部，不影响嵌套表格。 */
 :deep(.mk-table__body-prepend) {
   > .el-table__inner-wrapper > .el-table__body-wrapper {

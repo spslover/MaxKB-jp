@@ -30,7 +30,7 @@ watch(
         v-if="menuItem.children?.length"
         v-model:expanded="expandedGroups[menuItem.name]"
         indicator-position="after"
-        trigger-class="rounded-md px-2 py-[9px] text-N900 hover:bg-N900/10"
+        trigger-class="rounded-md px-1.5 py-[9px] text-N900 hover:bg-N900/10"
       >
         <template #label>
           <span class="flex-align-center min-w-0 flex-1 gap-2">
