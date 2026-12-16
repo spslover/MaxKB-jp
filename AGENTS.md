@@ -188,4 +188,4 @@ uv run --directory apps python manage.py audit_milvus_consistency --knowledge-id
 
 ## Internationalization
 
-Built-in translations live in `apps/locales/` (`zh_CN`, `en_US`, `zh_Hant`) and `ui/src/locales/` (`zh-CN`, `en-US`, `zh-Hant`). Additional languages, including Japanese (`ja-JP`), are deployed as external language packs through `MAXKB_EXTERNAL_LOCALE_PATH`; each folder or ZIP contains a `.po` catalog and a `<locale>.json` bundle with a `lang` display name. See `ui/src/locales/LOCALE_README.md`.
+Built-in translations live in `apps/locales/` (`zh_CN`, `en_US`, `zh_Hant`, `ja_JP`) and `ui/src/locales/` (`zh-CN`, `en-US`, `zh-Hant`, `ja-JP`). Japanese includes Element Plus/Day.js/Markdown editor locales and `html[lang^='ja']` font/line-height/line-break typography rules. Additional languages are deployed as external language packs through `MAXKB_EXTERNAL_LOCALE_PATH`; each folder or ZIP contains a `.po` catalog and a `<locale>.json` bundle with a `lang` display name. See `ui/src/locales/LOCALE_README.md`.

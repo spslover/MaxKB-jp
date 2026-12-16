@@ -1,0 +1,37 @@
+{
+  "title": "外観設定",
+  "customColor": "カスタムカラー",
+  "colors": {
+    "default": "デフォルト",
+    "orange": "鮮やかなオレンジ",
+    "green": "ターコイズグリーン",
+    "purple": "ミスティックパープル",
+    "red": "ルージュレッド"
+  },
+  "loginSettings": "プラットフォームのログイン設定",
+  "website": "Web サイト",
+  "login": "ログイン",
+  "websiteLogoHint": "ブラウザのタブに表示されるロゴです。推奨サイズ: {dimensions}。JPG、PNG、GIF に対応（最大 {size} MB）",
+  "loginLogoHint": "ログインページの左側に表示されるロゴです。推奨サイズ: {dimensions}。JPG、PNG、GIF に対応（最大 {size} MB）",
+  "loginBackground": "ログイン背景",
+  "loginBackgroundHint": "ログインページの左側に表示される背景です。推奨ベクトルサイズ: {vector}、ビットマップサイズ: {bitmap}。JPG、PNG、GIF に対応（最大 {size} MB）",
+  "name": {
+    "label": "Web サイト名",
+    "placeholder": "Web サイト名を入力してください",
+    "requiredMessage": "Web サイト名は必須です"
+  },
+  "slogan": {
+    "label": "ウェルカムメッセージ",
+    "placeholder": "Web サイトのウェルカムメッセージを入力してください",
+    "requiredMessage": "Web サイトのウェルカムメッセージは必須です"
+  },
+  "loginPreviewHint": "プレビューにはデフォルトの MaxKB ログインページが表示されます。カスタマイズに対応しています。",
+  "platformSettings": "プラットフォームの設定",
+  "userManualPlaceholder": "ユーザーマニュアルの URL を入力してください",
+  "forumPlaceholder": "フォーラムサポートの URL を入力してください",
+  "projectPlaceholder": "プロジェクト URL を入力してください",
+  "platformPreviewHint": "プレビューにはデフォルトの MaxKB プラットフォームインターフェースが表示されます。カスタマイズに対応しています。",
+  "abandonChanges": "変更を破棄",
+  "saveAndApply": "保存して適用",
+  "imageFormatMessage": "JPG、PNG、GIF 形式の画像のみ対応しています"
+}

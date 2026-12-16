@@ -1,0 +1,199 @@
+{
+  "node": {
+    "title": "ノード",
+    "delete": {
+      "title": "ノード「{name}」を削除しますか？",
+      "batchTitle": "選択した {count} ノードを削除しますか？ | 選択した {count} ノードを削除しますか？"
+    },
+    "name": {
+      "label": "ノード名",
+      "placeholder": "ノード名を入力してください",
+      "duplicateMessage": "ノード名はすでに存在します!"
+    },
+    "disabledMessage": "このノードは無効になっています",
+    "applicationUnavailableMessage": "このエージェントは利用できません",
+    "toolUnavailableMessage": "このツールは使用できません",
+    "exception": {
+      "label": "例外処理",
+      "messageLabel": "例外情報"
+    },
+    "executionCondition": {
+      "title": "実行条件",
+      "prefix": "先行ノードの",
+      "description": "が終了したら、このノードを実行します"
+    },
+    "setting": "ノード設定",
+    "validation": {
+      "nextNodeMissing": "次のノードは存在しません",
+      "outsideFlow": "ワークフロー外のノード: {names}",
+      "unavailable": "ノード {name} は使用できません",
+      "branchConnectionRequired": "ノード {name} の {branch} ブランチを接続する必要があります",
+      "cannotEnd": "ノード {name} をエンドノードにすることはできません"
+    },
+    "copyDisabledMessage": "{name} はコピーできません",
+    "deleteDisabledMessage": "ノード {name} は削除できません",
+    "apiParameters": {
+      "title": "API パラメータ"
+    },
+    "baseRequiredMessage": "基本情報ノードは必須です",
+    "baseUniqueMessage": "基本情報ノードは 1 つだけ許可されます"
+  },
+  "start": {
+    "label": "開始",
+    "question": "ユーザーの質問",
+    "currentTime": "現在時刻",
+    "chatId": "チャット ID",
+    "chatUserId": "チャットユーザー ID",
+    "chatUserType": "チャットユーザーのタイプ",
+    "chatUserGroup": "チャットユーザーグループ",
+    "chatUser": "チャットユーザー",
+    "requiredMessage": "開始ノードは必須です",
+    "uniqueMessage": "開始ノードは 1 つだけ許可されます"
+  },
+  "aiChat": {
+    "label": "AI チャット",
+    "description": "会話に対して複数ターンの返信を生成する",
+    "vision": "ビジョン"
+  },
+  "intent": {
+    "label": "意図の認識",
+    "description": "質問を分類し、一致するブランチにルーティングします。",
+    "categories": {
+      "label": "インテントのカテゴリ"
+    },
+    "category": "カテゴリ",
+    "reason": "理由"
+  },
+  "speechToText": {
+    "label": "音声認識",
+    "description": "音声認識を使用して音声をテキストに変換する",
+    "model": {
+      "label": "音声認識モデル"
+    },
+    "audioFile": "音声ファイル"
+  },
+  "textToSpeech": {
+    "label": "テキスト読み上げ",
+    "description": "テキスト読み上げを使用してテキストを音声に変換する",
+    "model": {
+      "label": "テキスト読み上げモデル"
+    },
+    "content": {
+      "label": "テキストの内容"
+    }
+  },
+  "imageGenerate": {
+    "label": "テキストから画像",
+    "description": "入力テキストから画像を生成する",
+    "model": {
+      "label": "テキストから画像"
+    },
+    "positivePrompt": {
+      "description": "生成する画像に含めたい要素や視覚的特徴を説明してください"
+    },
+    "negativePrompt": {
+      "placeholder": "色やグラフィックコンテンツなど、画像から除外したい内容を説明してください。"
+    }
+  },
+  "imageToVideo": {
+    "label": "画像から動画",
+    "description": "入力画像から動画を生成する",
+    "model": {
+      "label": "画像から動画"
+    },
+    "positivePrompt": {
+      "description": "最初のフレーム画像から生成される動画の動きと視覚的な変化を説明してください"
+    },
+    "firstFrame": {
+      "label": "最初のフレーム画像",
+      "shortLabel": "最初のフレーム",
+      "placeholder": "最初のフレーム画像を選択してください",
+      "requiredMessage": "最初のフレーム画像は必須です"
+    },
+    "lastFrame": {
+      "label": "最後のフレーム画像",
+      "shortLabel": "最後のフレーム",
+      "placeholder": "最後のフレーム画像を選択してください"
+    }
+  },
+  "textToVideo": {
+    "label": "テキストから動画",
+    "description": "入力テキストから動画を生成する",
+    "model": {
+      "label": "テキストから動画"
+    },
+    "positivePrompt": {
+      "description": "生成する動画に含めたい要素や視覚的特徴を説明してください"
+    }
+  },
+  "imageUnderstand": {
+    "label": "画像理解",
+    "description": "画像を解釈して説明または回答を出力します"
+  },
+  "videoUnderstand": {
+    "label": "動画理解",
+    "description": "動画を解釈し、説明や回答を出力します"
+  },
+  "questionOptimization": {
+    "label": "クエリのリライト",
+    "description": "検索しやすくするために、会話履歴を使用して質問を書き換えます",
+    "systemPrompt": {
+      "defaultValue": "# 役割\nあなたは質問最適化の専門家であり、文脈からユーザーの意図を正確に読み取り、質問を洗練させることを得意としています。\n\n## スキル\n### スキル 1: 質問を最適化する\n1. ユーザーの質問を受け取ります。\n2. 文脈に基づいて質問の意味を注意深く分析します。\n3. 最適化された質問を出力します。\n\n## 制約:\n - 最適化された質問のみを返し、追加の説明やコメントは付けないでください。\n - 最適化された質問が元の意図を正確に反映し、意味を変えないようにしてください。"
+    },
+    "result": "最適化された質問"
+  },
+  "reply": {
+    "label": "指定された返信",
+    "description": "指定された内容を指定された形式で返信します",
+    "format": {
+      "label": "返信形式",
+      "typeLabel": "返信タイプ",
+      "text": "テキスト",
+      "tool": "ツール",
+      "toolDescription": "応答コンテンツは、フィールド ID、名前、引数、コンテンツを含む JSON オブジェクトまたは配列である必要があります",
+      "toolExampleContent": "晴れ",
+      "file": "ファイル",
+      "fileDescription": "応答コンテンツは、ファイル ID、ファイル URL、または file_id を含むファイルオブジェクト（配列も可）である必要があります。アクセス可能なファイルのみ返信できます。",
+      "chart": "チャート"
+    },
+    "content": {
+      "label": "返信内容",
+      "placeholder": "返信内容では、{reference} などのシステム変数を参照できます。",
+      "htmlPlaceholder": "HTML コンテンツは、{reference} などのシステム変数を参照できます。",
+      "filePlaceholder": "カンマ区切りのファイル ID。{reference} などのシステム変数を参照できます",
+      "requiredMessage": "返信内容は必須です"
+    }
+  },
+  "condition": {
+    "label": "条件分岐",
+    "description": "条件に基づいて分岐に振り分ける",
+    "branchName": "ブランチ名",
+    "match": {
+      "prefix": "次の条件の",
+      "all": "すべて",
+      "any": "いずれか",
+      "suffix": "が一致"
+    },
+    "actions": {
+      "addCondition": "条件の追加",
+      "addBranch": "ブランチの追加"
+    },
+    "result": "条件結果"
+  },
+  "form": {
+    "label": "フォーム",
+    "description": "フォーム経由でユーザー情報を収集する",
+    "content": {
+      "label": "フォーム出力内容",
+      "description": "{form} をフォームのプレースホルダーとして使用して、このノードが出力するコンテンツを設定します。",
+      "requiredMessage": "フォーム出力内容は必須です"
+    },
+    "configuration": "フォーム設定",
+    "formData": "すべてのフォームデータ",
+    "notSubmitted": "未送信",
+    "defaultContent": "こんにちは。以下のフォームにご記入ください。\n{form}\n完了したら、[送信]をクリックして送信してください。"
+  },
+  "application": {
+    "label": "エージェントノード"
+  }
+}

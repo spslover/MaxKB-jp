@@ -3,12 +3,17 @@
 
 import hmac
 import os
+import time
 
 from application.workflow.concurrency import get_workflow_runtime_metrics
 from common.utils.logger import maxkb_logger
 from django.core.cache import cache
 from django.db import connection
 from django.http import HttpResponse, HttpResponseForbidden, JsonResponse
+from knowledge.services.vector_consistency import (
+    VECTOR_CONSISTENCY_CACHE_KEY,
+    VECTOR_CONSISTENCY_TIMESTAMP_CACHE_KEY,
+)
 
 
 def _check_database() -> bool:
@@ -31,11 +36,30 @@ def _check_cache() -> bool:
         return False
 
 
+def _get_vector_consistency_state():
+    try:
+        summary = cache.get(VECTOR_CONSISTENCY_CACHE_KEY)
+        audited_at = cache.get(VECTOR_CONSISTENCY_TIMESTAMP_CACHE_KEY)
+    except Exception as exc:
+        maxkb_logger.warning("Failed to read vector consistency metrics: %s", exc)
+        return None, None
+    if not isinstance(summary, dict):
+        return None, None
+    try:
+        audited_timestamp = float(audited_at) if audited_at is not None else 0.0
+    except (TypeError, ValueError):
+        audited_timestamp = 0.0
+    return summary, audited_timestamp
+
+
 def collect_health_status() -> dict:
     checks = {
         "database": "ok" if _check_database() else "error",
         "cache": "ok" if _check_cache() else "error",
     }
+    consistency_summary, _ = _get_vector_consistency_state()
+    if consistency_summary is not None:
+        checks["vector_consistency"] = "ok" if consistency_summary.get("inconsistent", 0) == 0 else "error"
     healthy = all(value == "ok" for value in checks.values())
     return {"status": "ok" if healthy else "unhealthy", "checks": checks}
 
@@ -49,6 +73,12 @@ def _loopback(address: str | None) -> bool:
     return address in {"127.0.0.1", "::1", "localhost"}
 
 
+def _is_direct_loopback(request) -> bool:
+    if not _loopback(request.META.get("REMOTE_ADDR")):
+        return False
+    return not any(request.headers.get(header) for header in ("X-Forwarded-For", "X-Real-IP", "Forwarded"))
+
+
 def _metrics_authorized(request) -> bool:
     expected_token = os.environ.get("MAXKB_METRICS_TOKEN", "").strip()
     if expected_token:
@@ -57,7 +87,7 @@ def _metrics_authorized(request) -> bool:
         if not supplied and authorization.lower().startswith("bearer "):
             supplied = authorization[7:].strip()
         return bool(supplied) and hmac.compare_digest(supplied, expected_token)
-    return _loopback(request.META.get("REMOTE_ADDR"))
+    return _is_direct_loopback(request)
 
 
 def _metric_line(name: str, help_text: str, metric_type: str, value) -> list[str]:
@@ -127,6 +157,63 @@ def metrics_view(request):
         "Configured per-workspace workflow concurrency limit.",
         "gauge",
         metrics.get("max_concurrent_runs_per_workspace", 0),
+    )
+    consistency_summary, audited_at = _get_vector_consistency_state()
+    consistency_summary = consistency_summary or {}
+    lines += _metric_line(
+        "maxkb_vector_consistency_audit_available",
+        "Whether a persisted Milvus consistency audit result is available.",
+        "gauge",
+        1 if audited_at else 0,
+    )
+    lines += _metric_line(
+        "maxkb_vector_consistency_inconsistent_rows",
+        "Rows inconsistent between PostgreSQL embeddings and Milvus in the last audit.",
+        "gauge",
+        consistency_summary.get("inconsistent", 0),
+    )
+    lines += _metric_line(
+        "maxkb_vector_consistency_missing_in_milvus",
+        "Rows missing from Milvus in the last audit.",
+        "gauge",
+        consistency_summary.get("missing_in_milvus", 0),
+    )
+    lines += _metric_line(
+        "maxkb_vector_consistency_metadata_mismatch",
+        "Rows with metadata mismatch between PostgreSQL and Milvus in the last audit.",
+        "gauge",
+        consistency_summary.get("metadata_mismatch", 0),
+    )
+    lines += _metric_line(
+        "maxkb_vector_consistency_orphan_in_milvus",
+        "Milvus vectors without a PostgreSQL Embedding row in the last audit.",
+        "gauge",
+        consistency_summary.get("orphan_in_milvus", 0),
+    )
+    lines += _metric_line(
+        "maxkb_vector_consistency_pg_rows",
+        "PostgreSQL Embedding rows covered by the last Milvus consistency audit.",
+        "gauge",
+        consistency_summary.get("pg_rows", 0),
+    )
+    lines += _metric_line(
+        "maxkb_vector_consistency_milvus_rows",
+        "Milvus vectors covered by the last Milvus consistency audit.",
+        "gauge",
+        consistency_summary.get("milvus_rows", 0),
+    )
+    lines += _metric_line(
+        "maxkb_vector_consistency_last_audit_timestamp_seconds",
+        "Unix timestamp of the last Milvus consistency audit.",
+        "gauge",
+        audited_at or 0,
+    )
+    audit_age = max(0.0, time.time() - audited_at) if audited_at else 0.0
+    lines += _metric_line(
+        "maxkb_vector_consistency_audit_age_seconds",
+        "Seconds since the last Milvus consistency audit.",
+        "gauge",
+        round(audit_age, 3),
     )
     return HttpResponse(
         "\n".join(lines) + "\n",

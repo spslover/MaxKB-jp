@@ -1,0 +1,51 @@
+{
+  "overview": {
+    "webAccess": "Web アクセス",
+    "backendApi": "バックエンド API アクセス",
+    "link": "リンク",
+    "resetTitle": "パブリックアクセスリンクを再生成しますか？",
+    "resetDescription": "古いリンクは無効になり、サードパーティサイトに埋め込まれたスクリプトも更新が必要です。慎重に進めてください。",
+    "refreshSuccess": "更新しました",
+    "embed": {
+      "title": "埋め込み",
+      "fullscreen": "全画面モード",
+      "floating": "フローティングモード",
+      "mobile": "モバイルモード",
+      "copyHint": "以下のコードをコピーして埋め込みます"
+    },
+    "accessRestriction": {
+      "title": "アクセス制限",
+      "questionLimit": "クライアントごとの質問制限",
+      "perDay": "回/日",
+      "authentication": "認証",
+      "authenticationHint": "有効にすると、許可されたチャットユーザーのみがこのエージェントにログインできます。",
+      "whitelist": "埋め込み許可リスト",
+      "whitelistPlaceholder": "埋め込みで許可するオリジンを 1 行に 1 つずつ入力してください。例:"
+    },
+    "display": {
+      "title": "表示設定",
+      "themeColor": "カスタムテーマカラー",
+      "headerFontColor": "ヘッダータイトルの文字色",
+      "background": "チャットの背景",
+      "aiAvatar": "AI 応答アバター",
+      "userAvatar": "質問ユーザーのアバター",
+      "floatingIcon": "フローティング起動アイコン",
+      "show": "表示",
+      "imageHint": "推奨サイズ: {dimensions}。JPG、PNG、GIF に対応（最大 {size} MB）",
+      "backgroundHint": "JPG、PNG、GIF に対応（最大 {size} MB）",
+      "iconPosition": "デフォルトのアイコン位置",
+      "draggable": "ドラッグ可能な位置",
+      "left": "L",
+      "right": "R",
+      "top": "T",
+      "bottom": "B",
+      "showSource": "ナレッジベースのソースを表示",
+      "showExecution": "実行の詳細を表示",
+      "showHistory": "履歴を表示",
+      "allowShare": "チャット記録の共有を許可",
+      "disclaimer": "免責事項",
+      "disclaimerPlaceholder": "免責事項を入力してください",
+      "defaultDisclaimer": "「上記のコンテンツは AI によって生成されたものであり、参照のみを目的としています」"
+    }
+  }
+}

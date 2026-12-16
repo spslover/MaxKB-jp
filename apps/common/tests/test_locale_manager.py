@@ -8,7 +8,7 @@ from django.test import SimpleTestCase
 
 from common.locale.cache import get_locale_cache
 from common.locale.config_helper import LocaleConfigHelper
-from common.locale.manager import LocaleManager
+from common.locale.manager import LocaleManager, is_valid_locale_name
 
 MINIMAL_PO = """msgid ""
 msgstr ""
@@ -93,6 +93,32 @@ class LocaleManagerDeployTests(SimpleTestCase):
                 index_path = workspace / "static" / static_name / "locales" / "index.json"
                 self.assertTrue(json_path.exists())
                 self.assertIn('"ja-JP"', index_path.read_text(encoding="utf-8"))
+
+    def test_locale_name_validation_uses_fullmatch_and_length_limit(self):
+        for name in ("ja-JP", "zh_CN", "zh-Hant", "en"):
+            with self.subTest(name=name):
+                self.assertTrue(is_valid_locale_name(name))
+        for name in ("ja-JP\n", "ja-JP\r", "ja-JP ", " ../evil", "x" * 65, "", None, 123):
+            with self.subTest(name=name):
+                self.assertFalse(is_valid_locale_name(name))
+
+    def test_deploy_rejects_json_without_lang_and_oversized_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            external = root / "external"
+            no_lang_dir = external / "de-DE"
+            no_lang_dir.mkdir(parents=True)
+            (no_lang_dir / "django.po").write_bytes(MINIMAL_PO)
+            (no_lang_dir / "de-DE.json").write_text('{"common": {"title": "Titel"}}', encoding="utf-8")
+            with zipfile.ZipFile(external / "fr-FR.zip", "w") as archive:
+                archive.writestr("django.po", MINIMAL_PO)
+                archive.writestr("fr-FR.json", '{"lang": "Français"}')
+            manager = self.make_manager(external, root / "workspace")
+            with patch.object(manager, "_reload_django_mo"), patch("common.locale.manager.MAX_LOCALE_FILE_SIZE", 64):
+                self.assertFalse(manager.deploy_all())
+            static_dir = root / "workspace" / "static" / "admin" / "locales"
+            self.assertFalse((static_dir / "de-DE.json").exists())
+            self.assertFalse((static_dir / "fr-FR.json").exists())
 
     def test_deploy_zip_pack_and_reject_invalid_packages(self):
         with tempfile.TemporaryDirectory() as directory:

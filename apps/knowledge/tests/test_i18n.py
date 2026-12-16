@@ -28,7 +28,7 @@ class KnowledgeTranslationTests(SimpleTestCase):
         cls.knowledge_dir = Path(__file__).resolve().parents[1]
         locale_dir = Path(cls.enterClassContext(TemporaryDirectory()))
         cls.catalogs = {}
-        for locale in ("zh_CN", "zh_Hant", "en_US"):
+        for locale in ("zh_CN", "zh_Hant", "en_US", "ja_JP"):
             catalog = polib.pofile(cls.knowledge_dir.parent / "locales" / locale / "LC_MESSAGES" / "django.po")
             cls.catalogs[locale] = catalog
             target = locale_dir / locale / "LC_MESSAGES" / "django.mo"
@@ -69,6 +69,7 @@ class KnowledgeTranslationTests(SimpleTestCase):
             ("zh-cn", "当前向量模型不支持图片向量化"),
             ("zh-hant", "目前向量模型不支援圖片向量化"),
             ("en-us", "The current embedding model does not support image embedding"),
+            ("ja-jp", "現在の埋め込みモデルは画像埋め込みをサポートしていません"),
         ):
             for backend in (PGVector, MilvusVector):
                 with self.subTest(language=language, backend=backend.__name__), override(language):

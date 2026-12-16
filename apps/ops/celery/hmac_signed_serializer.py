@@ -4,10 +4,8 @@ import logging
 import os
 import pickle
 
-import uuid_utils.compat as uuid
 from kombu.serialization import register
 
-_ephemeral_fallback_key = None
 _logger = logging.getLogger("max_kb")
 
 
@@ -49,11 +47,10 @@ def get_hmac_secret_keys():
     if secret_key:
         return [secret_key]
 
-    global _ephemeral_fallback_key
-    if _ephemeral_fallback_key is None:
-        _ephemeral_fallback_key = str(uuid.uuid7())
-        _logger.warning("HMAC serializer secret is not configured; using a process-local fallback key")
-    return [_ephemeral_fallback_key]
+    raise RuntimeError(
+        "HMAC serializer secret is not configured; set MAXKB_HMAC_SIGNED_SERIALIZER_SECRET_KEY, "
+        "MAXKB_HMAC_SIGNED_SERIALIZER_SECRET_KEYS or MAXKB_SECRET_KEY"
+    )
 
 
 def secure_dumps(obj):

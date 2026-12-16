@@ -1,5 +1,6 @@
 /** 配置 Markdown 编辑器的本地扩展、内容过滤和繁体中文语言包。 */
 
+import JP_JP from '@vavt/cm-extension/dist/locale/jp-JP'
 import ZH_TW from '@vavt/cm-extension/dist/locale/zh-TW'
 import Cropper from 'cropperjs'
 import * as echarts from 'echarts'
@@ -28,6 +29,7 @@ export function configureMarkdownEditor() {
     },
     editorConfig: {
       languageUserDefined: {
+        'ja-JP': JP_JP,
         'zh-Hant': ZH_TW,
         'zh-TW': ZH_TW,
       },

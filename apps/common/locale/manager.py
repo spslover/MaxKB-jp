@@ -4,7 +4,6 @@
 负责外置语言包的部署、编译和管理
 """
 
-import filecmp
 import json
 import os
 import re
@@ -14,11 +13,14 @@ import zipfile
 
 from common.utils.logger import maxkb_logger as logger
 
-LOCALE_NAME_PATTERN = re.compile(r"^[A-Za-z]{2,3}(?:[-_][A-Za-z0-9]{1,8})*$")
+LOCALE_NAME_PATTERN = re.compile(r"[A-Za-z]{2,3}(?:[-_][A-Za-z0-9]{1,8})*")
+MAX_LOCALE_FILE_SIZE = 5 * 1024 * 1024
 
 
-def is_valid_locale_name(name: str) -> bool:
-    return bool(name and LOCALE_NAME_PATTERN.match(name))
+def is_valid_locale_name(name) -> bool:
+    return bool(
+        isinstance(name, str) and name and len(name) <= 64 and LOCALE_NAME_PATTERN.fullmatch(name)
+    )
 
 
 class LocaleManager:
@@ -92,6 +94,31 @@ class LocaleManager:
         logger.info(f"External locale deployment completed. Deployed {deployed_count} locales.")
         return deployed_count > 0
 
+    @staticmethod
+    def _read_zip_member(zip_ref, name, max_size=None):
+        if max_size is None:
+            max_size = MAX_LOCALE_FILE_SIZE
+        info = zip_ref.getinfo(name)
+        if info.file_size > max_size:
+            raise ValueError(f"Locale file {name} exceeds maximum size of {max_size} bytes")
+        with zip_ref.open(info) as file_obj:
+            data = file_obj.read(max_size + 1)
+        if len(data) > max_size:
+            raise ValueError(f"Locale file {name} exceeds maximum size of {max_size} bytes")
+        return data
+
+    @staticmethod
+    def _read_local_file(path, max_size=None):
+        if max_size is None:
+            max_size = MAX_LOCALE_FILE_SIZE
+        if os.path.getsize(path) > max_size:
+            raise ValueError(f"Locale file {path} exceeds maximum size of {max_size} bytes")
+        with open(path, "rb") as file_obj:
+            data = file_obj.read(max_size + 1)
+        if len(data) > max_size:
+            raise ValueError(f"Locale file {path} exceeds maximum size of {max_size} bytes")
+        return data
+
     def _deploy_zip(self, zip_path: str, zip_name: str) -> bool:
         """部署 ZIP 格式的语言包"""
         lang_code = zip_name[:-4].replace("-", "_")
@@ -106,8 +133,8 @@ class LocaleManager:
                 logger.warning(f"Zip {zip_name} missing required files (.po and .json)")
                 return False
 
-            po_content = zip_ref.read(po_files[0])
-            json_content = zip_ref.read(json_files[0])
+            po_content = self._read_zip_member(zip_ref, po_files[0])
+            json_content = self._read_zip_member(zip_ref, json_files[0])
 
             return self._deploy_files(lang_code, po_content=po_content, json_content=json_content)
 
@@ -143,7 +170,12 @@ class LocaleManager:
             data = json.loads(json_content.decode("utf-8") if isinstance(json_content, bytes) else json_content)
         except (TypeError, ValueError, UnicodeDecodeError):
             return None
-        return data if isinstance(data, dict) else None
+        if not isinstance(data, dict):
+            return None
+        lang = data.get("lang")
+        if not isinstance(lang, str) or not lang.strip():
+            return None
+        return data
 
     def _deploy_files(self, lang_code: str, po_content=None, json_content=None, po_src=None, json_src=None) -> bool:
         """
@@ -153,11 +185,12 @@ class LocaleManager:
             bool: 是否成功部署
         """
         if json_content is None and json_src and os.path.isfile(json_src):
-            with open(json_src, "rb") as f:
-                json_content = f.read()
+            json_content = self._read_local_file(json_src)
         if self._parse_json_content(json_content) is None:
             logger.warning(f"Skip locale {lang_code}: invalid JSON locale resource")
             return False
+        if po_content is None and po_src:
+            po_content = self._read_local_file(po_src)
 
         po_changed = False
 
@@ -177,10 +210,6 @@ class LocaleManager:
                 with open(po_dest, "wb") as f:
                     f.write(po_content)
                 po_changed = True
-        elif po_src:
-            if not os.path.exists(po_dest) or not filecmp.cmp(po_src, po_dest, shallow=False):
-                shutil.copy2(po_src, po_dest)
-                po_changed = True
 
         # 如果 PO 文件变化，编译 MO 文件
         if po_changed:
@@ -198,8 +227,7 @@ class LocaleManager:
         file_name = f"{lang_code.replace('_', '-')}.json"
 
         if json_content is None and json_src and os.path.isfile(json_src):
-            with open(json_src, "rb") as f:
-                json_content = f.read()
+            json_content = self._read_local_file(json_src)
 
         if self._parse_json_content(json_content) is None:
             logger.warning(f"Skip JSON deploy for {lang_code}: no valid source")

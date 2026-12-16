@@ -6,7 +6,6 @@ import time
 
 import django
 from django.core import management
-from django.core.management.utils import get_random_secret_key
 
 import warnings
 
@@ -38,8 +37,9 @@ def collect_static():
 
         deploy_external_locales()
         logging.info("Collect static files done")
-    except:
-        pass
+    except Exception:
+        logging.error("Collect static files failed", exc_info=True)
+        raise
 
 
 def perform_db_migrate():
@@ -115,8 +115,6 @@ def dev():
 if __name__ == "__main__":
     os.environ["HF_HOME"] = "/opt/maxkb-app/model/base"
     os.environ["TMPDIR"] = "/opt/maxkb-app/tmp"
-    if not os.environ.get("MAXKB_SECRET_KEY"):
-        os.environ["MAXKB_SECRET_KEY"] = get_random_secret_key()
     parser = argparse.ArgumentParser(
         description="""
            qabot service control tools;

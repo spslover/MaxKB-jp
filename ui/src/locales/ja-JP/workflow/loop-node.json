@@ -1,0 +1,46 @@
+{
+  "loop": {
+    "label": "ループ",
+    "description": "設定した回数とロジックでタスクを繰り返す",
+    "type": {
+      "label": "ループタイプ",
+      "requiredMessage": "ループタイプは必須です",
+      "array": "配列ループ",
+      "number": "回数指定ループ",
+      "infinite": "無限ループ"
+    },
+    "array": "対象の配列",
+    "number": "繰り返し回数",
+    "settings": "ループ設定",
+    "details": "ループの詳細",
+    "validation": {
+      "breakRequired": "ループにはループ終了ノードが含まれている必要があります"
+    }
+  },
+  "loopStart": {
+    "label": "ループ開始",
+    "index": "インデックス",
+    "item": "ループアイテム",
+    "currentItem": "ループアイテム",
+    "currentIndex": "ループインデックス",
+    "copyParameter": "パラメータのコピー",
+    "variables": {
+      "label": "ループ変数",
+      "reservedMessage": "このパラメータはループエンジンによって予約されています",
+      "invalidMessage": "パラメータには英字、数字、アンダースコアのみ使用できます"
+    }
+  },
+  "loopBody": {
+    "label": "ループ本体"
+  },
+  "loopContinue": {
+    "label": "続行",
+    "description": "現在の反復を終了し、次の反復に進みます",
+    "isContinue": "ループを継続する"
+  },
+  "loopBreak": {
+    "label": "ループ終了",
+    "description": "ループを停止して終了します",
+    "isBreak": "ループを終了する"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "title": "メール設定",
+  "account": {
+    "label": "SMTP アカウント",
+    "placeholder": "SMTP アカウントを入力してください",
+    "requiredMessage": "SMTP アカウントは必須です"
+  },
+  "senderEmail": {
+    "label": "送信元メールアドレス",
+    "placeholder": "送信者のメールアドレスを入力してください",
+    "requiredMessage": "送信者のメールアドレスは必須です"
+  },
+  "password": {
+    "placeholder": "送信者のパスワードを入力してください"
+  },
+  "ssl": {
+    "label": "SSL を有効にする",
+    "description": "SSL は通常、SMTP ポートが 465 の場合に必要です"
+  },
+  "tls": {
+    "label": "TLS を有効にする",
+    "description": "TLS は通常、SMTP ポートが 587 の場合に必要です"
+  }
+}

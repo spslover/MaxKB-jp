@@ -1,0 +1,19 @@
+{
+  "actions": {
+    "create": "フォルダーの作成",
+    "createChild": "サブフォルダーの作成",
+    "edit": "フォルダーを編集",
+    "moveTo": "移動先を選択"
+  },
+  "sort": {
+    "createdAtAsc": "古い順",
+    "createdAtDesc": "新しい順",
+    "nameAsc": "名前 (A-Z)",
+    "nameDesc": "名前 (Z-A)",
+    "custom": "ドラッグして並べ替え"
+  },
+  "delete": {
+    "title": "フォルダー「{name}」を削除しますか？",
+    "description": "このフォルダー内のすべてのリソースも削除されます。"
+  }
+}

@@ -1,5 +1,6 @@
 import importlib
 import os
+import sys
 import tempfile
 from pathlib import Path
 from types import SimpleNamespace
@@ -52,6 +53,25 @@ class HmacSerializerRotationTests(SimpleTestCase):
             with self.assertRaises(ValueError):
                 secure_loads(serialized)
 
+    def test_missing_hmac_secret_fails_closed_instead_of_ephemeral_fallback(self):
+        from django.conf import settings
+
+        env = {
+            "MAXKB_HMAC_SIGNED_SERIALIZER_SECRET_KEY": "",
+            "MAXKB_HMAC_SIGNED_SERIALIZER_SECRET_KEYS": "",
+            "MAXKB_HMAC_SIGNED_SERIALIZER_PREVIOUS_KEYS": "",
+            "MAXKB_SECRET_KEY": "",
+        }
+        with (
+            patch.dict(os.environ, env, clear=False),
+            patch.object(settings, "SECRET_KEY", ""),
+            patch.dict(sys.modules, {"xpack": None}),
+        ):
+            with self.assertRaises(RuntimeError):
+                get_hmac_secret_keys()
+            with self.assertRaises(RuntimeError):
+                secure_dumps({"task": "x"})
+
     def test_multiple_secret_keys_preserve_order_and_deduplicate(self):
         env = {
             "MAXKB_HMAC_SIGNED_SERIALIZER_SECRET_KEY": "",
@@ -69,6 +89,27 @@ class CeleryOperationsTests(SimpleTestCase):
         for invalid in ("0", "-2", "abc", "2000", " "):
             with self.subTest(invalid=invalid):
                 self.assertEqual(resolve_worker_concurrency({"MAXKB_CELERY_WORKER_CONCURRENCY": invalid}), 5)
+
+    def test_invalid_worker_concurrency_is_logged(self):
+        with patch("ops.celery.maxkb_logger") as logger:
+            self.assertEqual(resolve_worker_concurrency({"MAXKB_CELERY_WORKER_CONCURRENCY": "abc"}), 5)
+            self.assertEqual(resolve_worker_concurrency({"MAXKB_CELERY_WORKER_CONCURRENCY": "0"}), 5)
+            self.assertEqual(resolve_worker_concurrency({"MAXKB_CELERY_WORKER_CONCURRENCY": "2000"}), 5)
+        self.assertEqual(logger.warning.call_count, 3)
+
+    def test_heartbeat_sanitizes_worker_name_against_path_traversal(self):
+        sender = SimpleNamespace(eventer=SimpleNamespace(hostname="../../evil@host"))
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            heartbeat_dir = base / "hb"
+            heartbeat_dir.mkdir()
+            with patch.dict(os.environ, {"MAXKB_WORKER_HEARTBEAT_DIR": str(heartbeat_dir)}):
+                heartbeat_module.heartbeat(sender)
+            created = [path for path in base.rglob("*") if path.is_file()]
+            self.assertEqual(len(created), 1)
+            self.assertEqual(created[0].parent, heartbeat_dir)
+            self.assertNotIn("/", created[0].name)
+            self.assertNotIn("\\", created[0].name)
 
     def test_heartbeat_files_use_configured_directory(self):
         sender = SimpleNamespace(eventer=SimpleNamespace(hostname="worker1@example"))

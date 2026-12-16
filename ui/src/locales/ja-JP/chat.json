@@ -1,0 +1,134 @@
+{
+  "newChat": "新しいチャット",
+  "defaultConversationTitle": "新しいチャット",
+  "defaultAssistantName": "AI アシスタント",
+  "conversationTitle": "会話のタイトル",
+  "roles": {
+    "user": "ユーザー",
+    "assistant": "アシスタント"
+  },
+  "actions": {
+    "expandSidebar": "サイドバーを展開する",
+    "collapseSidebar": "サイドバーを折りたたむ",
+    "expandSettings": "設定を展開する",
+    "collapseSettings": "設定を折りたたむ",
+    "moreSettings": "その他の設定",
+    "maximize": "最大化する",
+    "restore": "復元する",
+    "closeDebug": "デバッグを閉じる"
+  },
+  "history": {
+    "label": "チャット履歴",
+    "empty": "まだ履歴がありません",
+    "noMatches": "一致するチャットはありません",
+    "viewMore": "さらに表示",
+    "clearTitle": "チャット履歴をすべて削除しますか？",
+    "clearDescription": "これを元に戻すことはできません。"
+  },
+  "delete": {
+    "title": "会話「{name}」を削除しますか？",
+    "description": "これを元に戻すことはできません。"
+  },
+  "message": {
+    "inputPlaceholder": "メッセージを入力してください...",
+    "missingApiParameters": "各 URL パラメータの値は必須です: {fields}",
+    "replying": "返信中...",
+    "executingNode": "{name} を実行中...",
+    "thinking": "思考中",
+    "thinkingCompleted": "思考完了",
+    "toolsCalled": "{count} 件のツールを呼び出しました | {count} 件のツールを呼び出しました",
+    "failedToolCount": "{count} 件が失敗しました",
+    "fileStatusOnly": "ファイルのステータスのみが変更されました。コードの内容は変更されていません。",
+    "lineCount": "{count} 行 | {count} 行",
+    "formSubmitted": "送信済み",
+    "legacyFormSubmitUnsupported": "従来のフォームはまだ送信をサポートしていません",
+    "errorOccurred": "エラーが発生しました",
+    "noConversationRecords": "チャット履歴がありません"
+  },
+  "upload": {
+    "dropHint": "ファイルを入力ボックスにドラッグしてアップロードしてください",
+    "limits": "一度に最大 {count} 個のファイルをアップロードできます。各ファイルのサイズは {size} MB 以下にしてください。 | 一度に最大 {count} 個のファイルをアップロードできます。各ファイルのサイズは {size} MB 以下にしてください。",
+    "formatsHint": "ファイルの種類: {formats}",
+    "countLimitMessage": "一度に最大 {count} 個のファイルをアップロードできます | 一度に最大 {count} 個のファイルをアップロードできます",
+    "unsupportedTypeMessage": "このファイルタイプはアップロードできません",
+    "sizeLimitMessage": "各ファイルは {size} MB を超えてはなりません"
+  },
+  "urlUpload": {
+    "label": "URL アドレス",
+    "placeholder": "URL アドレスを 1 行に 1 つずつ入力してください",
+    "invalidAddressMessage": "有効な HTTP または HTTPS URL アドレスを入力してください",
+    "invalidResponseMessage": "無効な URL アドレスです",
+    "typeMismatchMessage": "ファイルの種類が選択した種類と一致しません",
+    "readFailedMessage": "URL からのファイルの読み取りに失敗しました",
+    "localUpload": "ローカルアップロード"
+  },
+  "voice": {
+    "recordingUnavailableMessage": "音声を録音できません: {reason}",
+    "recordingFailedMessage": "録音に失敗しました: {reason}",
+    "transcribing": "文字起こし中...",
+    "emptyTranscriptMessage": "音声が認識されませんでした",
+    "readContent": "読み上げる",
+    "pauseReading": "読み上げを一時停止",
+    "resumeReading": "読み上げを再開",
+    "synthesisFailedMessage": "音声合成に失敗しました",
+    "playbackFailedMessage": "オーディオの再生に失敗しました"
+  },
+  "feedback": {
+    "positive": "高評価",
+    "cancelPositive": "高評価を取り消す",
+    "negative": "低評価",
+    "cancelNegative": "低評価を取り消す",
+    "positiveTitle": "どのような点が良かったですか？",
+    "negativeTitle": "不満を感じた理由を教えてください",
+    "reasons": {
+      "accurate": "内容が正確",
+      "complete": "内容が網羅的",
+      "inaccurate": "内容が不正確",
+      "incomplete": "内容が不十分"
+    },
+    "placeholder": "ご利用の感想をお聞かせください",
+    "cancelledMessage": "フィードバックがキャンセルされました",
+    "thanksMessage": "フィードバックをいただきありがとうございます"
+  },
+  "knowledgeSource": {
+    "label": "ナレッジベースのソース",
+    "empty": "ナレッジベースのソースがない",
+    "documentMissingMessage": "元のドキュメントは存在しません",
+    "noDownloadPermissionMessage": "ダウンロードの許可がありません",
+    "loading": "PDFを読み込んでいます...",
+    "loadFailedMessage": "PDF をロードできませんでした",
+    "renderFailedMessage": "PDF レンダリングに失敗しました"
+  },
+  "filePreview": {
+    "loading": "ファイルを読み込み中...",
+    "loadFailedMessage": "ファイルのロードに失敗しました",
+    "truncatedMessage": "最初の {rows} 行と {columns} 列のみが表示されます。すべてのコンテンツを表示するには、ファイルをダウンロードしてください。"
+  },
+  "share": {
+    "label": "共有",
+    "title": "共有チャット",
+    "copy": "リンクをコピー",
+    "copiedMessage": "共有リンクをコピーしました",
+    "loadFailedMessage": "共有コンテンツの読み込みに失敗しました",
+    "empty": "共有する会話がありません"
+  },
+  "export": {
+    "fileName": "チャット履歴",
+    "attachment": "添付ファイル",
+    "image": "画像のエクスポート",
+    "previewTitle": "エクスポートのプレビュー",
+    "previewFailedMessage": "プレビューのエクスポートに失敗しました。コンテンツがロードされるのを待って、再試行してください",
+    "failedMessage": "エクスポートに失敗しました。後でもう一度試してください"
+  },
+  "improve": {
+    "title": "内容を修正",
+    "markTitle": "注釈を表示",
+    "relatedQuestion": {
+      "label": "関連する質問",
+      "placeholder": "関連する質問を入力してください",
+      "requiredMessage": "関連する質問は必須です",
+      "lengthMessage": "関連する質問は {max} 文字以内で入力してください"
+    },
+    "titlePlaceholder": "このコンテンツにタイトルを設定すると、管理と閲覧が容易になります。"
+  }
+}

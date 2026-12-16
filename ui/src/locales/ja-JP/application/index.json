@@ -1,0 +1,73 @@
+{
+  "title": "エージェント",
+  "categories": {
+    "all": "すべてのエージェント",
+    "shared": "共有エージェント"
+  },
+  "simple": {
+    "label": "シンプルエージェント",
+    "shortLabel": "SIMPLE",
+    "createTitle": "シンプルなエージェントを作成",
+    "description": "フォーム設定を使用して、基本的な機能を備えたエージェントをすばやく構築します。"
+  },
+  "advanced": {
+    "label": "高度なエージェント",
+    "shortLabel": "WORKFLOW",
+    "createTitle": "高度なエージェントを作成",
+    "description": "ローコードのドラッグ＆ドロップエディターを使用して、複雑なロジックを備えた多機能なエージェントを構築します。"
+  },
+  "fields": {
+    "name": {
+      "placeholder": "エージェント名を入力してください",
+      "requiredMessage": "エージェント名は必須です"
+    },
+    "description": {
+      "placeholder": "エージェントの用途と目的を説明してください（例: XXX 製品の使用方法に関する質問に答える XXX アシスタント）"
+    }
+  },
+  "template": {
+    "label": "テンプレート",
+    "blank": "ゼロから作成",
+    "assistant": {
+      "label": "ナレッジ Q&A アシスタント",
+      "description": "ナレッジベースから取得した情報を使用して、ユーザーの質問に回答します。",
+      "emptyReply": "申し訳ありません。ナレッジベースに関連するコンテンツが見つかりませんでした。詳細を教えてください。",
+      "workflowDescription": "ユーザーの質問に基づいて関連するナレッジベースのコンテンツを取得し、AI モデルの参考資料として提供します",
+      "userPrompt": "既知の情報：\n{knowledgeReference}\n質問：\n{questionReference}"
+    }
+  },
+  "copy": {
+    "title": "エージェントのコピー"
+  },
+  "status": {
+    "unpublished": "未公開",
+    "published": "公開済み",
+    "onPortal": "ポータル掲載中"
+  },
+  "publishTime": "公開日時",
+  "actions": {
+    "chat": "チャット"
+  },
+  "portal": {
+    "add": "ポータルに追加",
+    "remove": "ポータルから解除",
+    "addSuccess": "ポータルに追加しました",
+    "removeSuccess": "ポータルから解除しました"
+  },
+  "export": {
+    "skills": "スキルとしてエクスポート",
+    "agent": "エージェントをエクスポート",
+    "baseUrl": {
+      "label": "アクセス URL を入力してください",
+      "description": "エージェントが MaxKB にアクセスするための URL を入力してください（例: http://192.168.1.10:8080）",
+      "invalidMessage": "http:// または https:// で始まる URL を入力してください"
+    }
+  },
+  "delete": {
+    "title": "エージェント「{name}」を削除しますか？",
+    "batchTitle": "選択した {count} 件のエージェントを削除しますか？ | 選択した {count} 件のエージェントを削除しますか？"
+  },
+  "messages": {
+    "missingWorkspace": "エージェントにワークスペース情報がありません"
+  }
+}

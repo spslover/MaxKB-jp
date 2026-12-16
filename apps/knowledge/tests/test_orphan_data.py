@@ -8,7 +8,8 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import TestCase
 
-from application.models import Application, ApplicationKnowledgeMapping
+from application.models import Application, ApplicationApiKey, ApplicationKnowledgeMapping
+from application.serializers.application import ApplicationOperateSerializer
 from common.job import orphan_audit_job
 from knowledge.models import (
     Document,
@@ -29,6 +30,7 @@ from knowledge.models import (
     Termbase,
 )
 from knowledge.models.knowledge_action import KnowledgeAction
+from knowledge.serializers.knowledge import KnowledgeSerializer
 from knowledge.services.orphan_data import cleanup_orphan_data, find_orphan_data
 
 
@@ -75,8 +77,8 @@ class OrphanDataTests(TestCase):
         KnowledgeSyncLog.objects.create(knowledge=self.knowledge, workspace_id="default")
         KnowledgeWorkflow.objects.create(knowledge=self.knowledge, workspace_id="default")
         KnowledgeWorkflowVersion.objects.create(knowledge=self.knowledge, workspace_id="default", work_flow={})
-        application = Application.objects.create(name="Valid app")
-        ApplicationKnowledgeMapping.objects.create(application=application, knowledge=self.knowledge)
+        self.application = Application.objects.create(name="Valid app")
+        ApplicationKnowledgeMapping.objects.create(application=self.application, knowledge=self.knowledge)
         self.create_file(FileSourceType.TEMPORARY_120_MINUTE, "temporary-and-not-a-resource")
 
     @staticmethod
@@ -217,6 +219,71 @@ class OrphanDataTests(TestCase):
             File.objects.filter(source_type=FileSourceType.KNOWLEDGE, source_id=str(self.knowledge.id)).exists()
         )
         self.assertTrue(File.objects.filter(source_type=FileSourceType.TEMPORARY_120_MINUTE).exists())
+
+    @patch("knowledge.serializers.knowledge.delete_embedding_by_knowledge")
+    @patch("knowledge.serializers.knowledge.drop_knowledge_index")
+    @patch("knowledge.serializers.knowledge.remove_knowledge_sync_job")
+    def test_knowledge_delete_removes_related_rows_without_orphans(
+        self, remove_job_mock, drop_index_mock, delete_embedding_mock
+    ):
+        paragraph_file = self.create_file(FileSourceType.PARAGRAPH, str(self.paragraph.id))
+        delete_embedding_mock.side_effect = lambda knowledge_id: Embedding.objects.filter(
+            knowledge_id=knowledge_id
+        ).delete()
+        serializer = KnowledgeSerializer.Operate(
+            data={
+                "user_id": str(uuid4()),
+                "workspace_id": self.knowledge.workspace_id,
+                "knowledge_id": str(self.knowledge.id),
+            }
+        )
+
+        serializer.delete()
+
+        drop_index_mock.assert_called_once_with(knowledge_id=self.knowledge.id)
+        delete_embedding_mock.assert_called_once_with(str(self.knowledge.id))
+        self.assertFalse(Knowledge.objects.filter(id=self.knowledge.id).exists())
+        self.assertFalse(Document.objects.filter(id=self.document.id).exists())
+        self.assertFalse(Paragraph.objects.filter(id=self.paragraph.id).exists())
+        self.assertFalse(ParagraphAsset.objects.filter(id=self.asset.id).exists())
+        self.assertFalse(Problem.objects.filter(id=self.problem.id).exists())
+        self.assertFalse(ProblemParagraphMapping.objects.filter(id=self.mapping.id).exists())
+        self.assertFalse(DocumentTag.objects.filter(document_id=self.document.id).exists())
+        self.assertFalse(Tag.objects.filter(id=self.tag.id).exists())
+        self.assertFalse(Termbase.objects.filter(knowledge_id=self.knowledge.id).exists())
+        self.assertFalse(KnowledgeAction.objects.filter(knowledge_id=self.knowledge.id).exists())
+        self.assertFalse(KnowledgeSyncLog.objects.filter(knowledge_id=self.knowledge.id).exists())
+        self.assertFalse(KnowledgeWorkflow.objects.filter(knowledge_id=self.knowledge.id).exists())
+        self.assertFalse(KnowledgeWorkflowVersion.objects.filter(knowledge_id=self.knowledge.id).exists())
+        self.assertFalse(ApplicationKnowledgeMapping.objects.filter(knowledge_id=self.knowledge.id).exists())
+        self.assertFalse(File.objects.filter(id__in=[self.file.id, paragraph_file.id]).exists())
+        self.assertEqual(sum(find_orphan_data().values()), 0)
+
+    @patch("application.serializers.application.schedule_extract_long_term_memory")
+    @patch("application.serializers.application.del_application_api_key")
+    def test_application_delete_removes_mappings_files_and_invalidates_api_key_cache(
+        self, del_api_key_mock, schedule_memory_mock
+    ):
+        app_file = self.create_file(FileSourceType.APPLICATION, str(self.application.id))
+        api_key = ApplicationApiKey.objects.create(
+            secret_key="agent-delete-test-key", application=self.application
+        )
+        serializer = ApplicationOperateSerializer(
+            data={
+                "application_id": str(self.application.id),
+                "user_id": str(uuid4()),
+                "workspace_id": self.application.workspace_id,
+            }
+        )
+
+        serializer.delete()
+
+        del_api_key_mock.assert_called_once_with("agent-delete-test-key")
+        self.assertFalse(Application.objects.filter(id=self.application.id).exists())
+        self.assertFalse(ApplicationApiKey.objects.filter(id=api_key.id).exists())
+        self.assertFalse(ApplicationKnowledgeMapping.objects.filter(application_id=self.application.id).exists())
+        self.assertFalse(File.objects.filter(id=app_file.id).exists())
+        self.assertEqual(sum(find_orphan_data().values()), 0)
 
     def test_manage_command_json_and_fail_on_orphans(self):
         self.create_orphans()

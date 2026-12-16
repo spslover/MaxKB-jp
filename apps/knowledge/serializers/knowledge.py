@@ -46,6 +46,7 @@ from system_manage.serializers.resource_mapping_serializers import ResourceMappi
 from system_manage.serializers.user_resource_permission import UserResourcePermissionSerializer
 from users.serializers.user import is_workspace_manage, is_workspace_manage_permission_read
 
+from application.models.application import ApplicationKnowledgeMapping
 from knowledge.models import (
     Document,
     DocumentResourceType,
@@ -60,6 +61,7 @@ from knowledge.models import (
     KnowledgeType,
     KnowledgeWorkflow,
     Paragraph,
+    ParagraphAsset,
     Problem,
     ProblemParagraphMapping,
     SearchMode,
@@ -69,6 +71,7 @@ from knowledge.models import (
     TaskType,
     Termbase,
 )
+from knowledge.models.knowledge_action import KnowledgeAction
 from knowledge.services.document_strategy import normalize_document_strategy
 from knowledge.services.knowledge_archive import (
     ARCHIVE_VERSION,
@@ -615,24 +618,36 @@ class KnowledgeSerializer(serializers.Serializer):
         @transaction.atomic
         def delete(self):
             self.is_valid()
-            knowledge = QuerySet(Knowledge).get(id=self.data.get("knowledge_id"))
-            document_query_set = QuerySet(Document).filter(knowledge=knowledge)
+            knowledge_id = self.data.get("knowledge_id")
+            knowledge_id_str = str(knowledge_id)
+            knowledge = QuerySet(Knowledge).get(id=knowledge_id)
+            document_ids = [
+                str(document_id)
+                for document_id in QuerySet(Document).filter(knowledge=knowledge).values_list("id", flat=True)
+            ]
+            tag_ids = [
+                str(tag_id) for tag_id in QuerySet(Tag).filter(knowledge=knowledge).values_list("id", flat=True)
+            ]
+            QuerySet(DocumentTag).filter(Q(document_id__in=document_ids) | Q(tag_id__in=tag_ids)).delete()
             QuerySet(ProblemParagraphMapping).filter(knowledge=knowledge).delete()
             QuerySet(Paragraph).filter(knowledge=knowledge).delete()
+            QuerySet(ParagraphAsset).filter(knowledge=knowledge).delete()
             QuerySet(Problem).filter(knowledge=knowledge).delete()
+            QuerySet(Termbase).filter(knowledge=knowledge).delete()
+            QuerySet(Tag).filter(knowledge=knowledge).delete()
+            QuerySet(KnowledgeAction).filter(knowledge=knowledge).delete()
+            QuerySet(ApplicationKnowledgeMapping).filter(knowledge=knowledge).delete()
             QuerySet(WorkspaceUserResourcePermission).filter(target=knowledge.id).delete()
             drop_knowledge_index(knowledge_id=knowledge.id)
             knowledge.delete()
-            transaction.on_commit(partial(remove_knowledge_sync_job.delay, str(self.data.get("knowledge_id"))))
-            QuerySet(File).filter(source_id=self.data.get("knowledge_id")).delete()
+            transaction.on_commit(partial(remove_knowledge_sync_job.delay, knowledge_id_str))
             QuerySet(File).filter(
-                source_id__in=[str(i) for i in document_query_set.values_list("id", flat=True)]
+                Q(source_type=FileSourceType.KNOWLEDGE, source_id=knowledge_id_str)
+                | Q(source_type=FileSourceType.DOCUMENT, source_id__in=document_ids)
             ).delete()
-            document_query_set.delete()
-            QuerySet(ResourceMapping).filter(
-                Q(target_id=self.data.get("knowledge_id")) | Q(source_id=self.data.get("knowledge_id"))
-            ).delete()
-            delete_embedding_by_knowledge(self.data.get("knowledge_id"))
+            QuerySet(Document).filter(id__in=document_ids).delete()
+            QuerySet(ResourceMapping).filter(Q(target_id=knowledge_id) | Q(source_id=knowledge_id)).delete()
+            delete_embedding_by_knowledge(knowledge_id)
             return True
 
         def _get_document_export_workbook(self):

@@ -27,7 +27,7 @@ image encoding or malformed-file variant; representative production documents re
 ## Backend translations
 
 User-facing validation errors must use Django translation functions with literal message IDs.
-Keep the `zh_CN`, `zh_Hant`, and `en_US` catalogs in `apps/locales/` in sync, including format
+Keep the `zh_CN`, `zh_Hant`, `en_US`, and `ja_JP` catalogs in `apps/locales/` in sync, including format
 placeholders. Translate service errors at their source before converting them to serializer errors.
 Run `uv run python apps/manage.py test knowledge.tests.test_i18n` to check catalog coverage and
 language-dependent validation messages. The tests compile catalogs in a temporary directory.

@@ -1,0 +1,15 @@
+{
+  "termbase": {
+    "title": "用語ベース",
+    "description": "専門用語をそのまま維持して、全文検索の精度と再現率を向上させます。",
+    "content": {
+      "label": "用語",
+      "placeholder": "用語を入力してください",
+      "batchPlaceholder": "保存する専門用語またはカスタム語彙を 1 行に 1 つずつ入力してください"
+    },
+    "actions": {
+      "create": "用語の作成",
+      "quickCreate": "用語のクイック作成"
+    }
+  }
+}

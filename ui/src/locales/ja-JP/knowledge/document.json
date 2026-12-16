@@ -1,0 +1,113 @@
+{
+  "document": {
+    "title": "ドキュメント",
+    "name": {
+      "label": "ドキュメント名",
+      "placeholder": "ドキュメント名を入力してください",
+      "invalidCharactersMessage": "ファイル名にこれらの文字を含めることはできません"
+    },
+    "sourceUrl": {
+      "label": "ドキュメント URL",
+      "placeholder": "1 行に 1 つのドキュメント URL を入力してください。無効な URL を含むドキュメントはインポートできません。",
+      "requiredMessage": "ドキュメントURLが必要です"
+    },
+    "targetDocument": {
+      "label": "対象ドキュメント",
+      "placeholder": "対象のドキュメントを選択してください",
+      "requiredMessage": "対象ドキュメントは必須です"
+    },
+    "labels": {
+      "characters": "文字数",
+      "paragraphs": "段落"
+    },
+    "hitHandling": {
+      "label": "検索処理",
+      "description": "ユーザーが質問すると、検索された段落がこれらの設定に従って処理されます。",
+      "optimization": "モデルの最適化",
+      "directlyReturn": "直接回答",
+      "similarityAbove": "類似度がこの値を超える場合",
+      "returnParagraphContent": "段落の内容を直接返す"
+    },
+    "settings": {
+      "title": "ドキュメント設定",
+      "allowPreview": "ナレッジベースソースでのプレビューを許可する",
+      "allowDownload": "ナレッジベースのソースからのダウンロードを許可する"
+    },
+    "status": {
+      "label": "ファイルステータス",
+      "embedding": "インデックス作成",
+      "generate": "質問の生成",
+      "sync": "同期中",
+      "tokenize": "キーワードインデックスの構築",
+      "progress": "完了"
+    },
+    "actions": {
+      "quickCreate": "空白のドキュメントを作成",
+      "generatePreview": "プレビューの生成",
+      "downloadOriginal": "オリジナルドキュメントをダウンロード",
+      "replaceOriginal": "元のドキュメントを置き換える"
+    },
+    "delete": {
+      "title": "ドキュメント「{name}」を削除しますか？",
+      "description": "このドキュメント内の {count} 件の段落も削除されます。 | このドキュメント内の {count} 件の段落も削除されます。",
+      "batchTitle": "選択した {count} 件のドキュメントを削除しますか？ | 選択した {count} 件のドキュメントを削除しますか？",
+      "batchDescription": "選択したドキュメント内のすべての段落も削除されます。"
+    },
+    "sync": {
+      "title": "ドキュメント「{name}」を同期しますか？",
+      "batchTitle": "選択した {count} 件のドキュメントを同期しますか？ | 選択した {count} 件のドキュメントを同期しますか？",
+      "description": "同期では、変更されていないドキュメントはスキップされ、変更されたドキュメント内の既存の段落が更新されます。",
+      "workflowDescription": "ワークフローの抽出および分割設定を使用して、この Web ドキュメントのみが同期されます。",
+      "missingUrlMessage": "同期する前にドキュメント URL を設定してください。"
+    },
+    "upload": {
+      "title": "ドキュメントのアップロード",
+      "textLabel": "テキストファイル",
+      "textTitle": "テキストファイルをアップロードする",
+      "tableLabel": "スプレッドシート",
+      "tableTitle": "スプレッドシートをアップロードする",
+      "qaLabel": "Q&A ペア",
+      "qaTitle": "Q&Aペアをアップロードする",
+      "delimiterHint": "ファイルをアップロードする前に、一貫した段落区切り文字を使用してください。",
+      "templateHint": "テンプレートをダウンロードして記入してください",
+      "downloadTemplate": "{format} テンプレートをダウンロード",
+      "columnHeaderHint": "最初の行には意味のある列見出しを使用します。後続の各行は段落になります。",
+      "sheetHint": "各ワークシートは、ワークシートと同じ名前を持つ個別のドキュメントになります。"
+    },
+    "import": {
+      "title": "ドキュメントをインポートする",
+      "start": "インポートを開始",
+      "continue": "続けてインポート",
+      "goToDocuments": "ドキュメントに移動",
+      "allDocuments": "すべてのドキュメント",
+      "selectionRequiredMessage": "少なくとも 1 つのドキュメントが必要です",
+      "larkFormatsHint": "対応しているドキュメントおよびスプレッドシート形式: {formats}。",
+      "delimiterHint": "ドキュメントをインポートする前に、一貫した段落区切り文字を使用してください。"
+    },
+    "preview": {
+      "title": "プレビュー",
+      "emptyDocuments": "プレビューするドキュメントがありません",
+      "finishEditingMessage": "まず段落の編集を保存するかキャンセルしてください。"
+    }
+  },
+  "image": {
+    "title": "画像",
+    "detailTitle": "画像の詳細",
+    "name": {
+      "label": "画像名"
+    },
+    "upload": {
+      "title": "画像をアップロード"
+    },
+    "preview": {
+      "emptyMessage": "画像プレビューには段落がありません。戻ってプレビューを再度生成します。"
+    },
+    "unsupportedFormatMessage": "対応している画像形式: {formats}。",
+    "delete": {
+      "title": "画像「{name}」を削除しますか？",
+      "batchTitle": "選択した {count} 件の画像を削除しますか？ | 選択した {count} 件の画像を削除しますか？",
+      "description": "この画像内の {count} 件の段落も削除されます。 | この画像内の {count} 件の段落も削除されます。",
+      "batchDescription": "選択した画像内のすべての段落も削除されます。"
+    }
+  }
+}

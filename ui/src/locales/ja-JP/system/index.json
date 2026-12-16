@@ -1,0 +1,21 @@
+{
+  "title": "システム管理",
+  "menu": {
+    "identity": "アイデンティティとアクセス",
+    "resourceManagement": "リソース管理",
+    "sharedResources": "共有リソース",
+    "chatManagement": "チャット管理",
+    "chatUserGroup": "チャットユーザーグループ",
+    "chatUserAuthentication": "チャットユーザー認証",
+    "settings": "システム設定",
+    "userAuthentication": "ユーザー認証"
+  },
+  "member": {
+    "label": "メンバー",
+    "placeholder": "メンバーを選択してください",
+    "requiredMessage": "少なくとも 1 人のメンバーが必要です",
+    "add": "メンバーを追加",
+    "removeTitle": "メンバー「{name}」を削除しますか？",
+    "batchRemoveTitle": "選択した {count} 名のメンバーを削除しますか？ | 選択した {count} 名のメンバーを削除しますか？"
+  }
+}

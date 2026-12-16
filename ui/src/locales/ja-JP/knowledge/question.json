@@ -1,0 +1,21 @@
+{
+  "question": {
+    "title": "質問",
+    "detailTitle": "質問の詳細",
+    "lastRetrievedAt": "最終検索日時",
+    "content": {
+      "placeholder": "質問を入力してください",
+      "batchPlaceholder": "質問を 1 行に 1 つずつ入力してください",
+      "lengthMessage": "各質問は {max} 文字を超えることはできません。"
+    },
+    "paragraphs": {
+      "title": "段落の関連付け",
+      "count": "関連段落",
+      "empty": "関連する段落はありません"
+    },
+    "actions": {
+      "create": "質問を作成",
+      "quickCreate": "質問のクイック作成"
+    }
+  }
+}

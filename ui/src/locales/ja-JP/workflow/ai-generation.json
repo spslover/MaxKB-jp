@@ -1,0 +1,57 @@
+{
+  "aiGeneration": {
+    "modelListFailedMessage": "モデルのロードに失敗しました",
+    "generatedMessage": "ワークフローが生成されました。保存する前に確認してください",
+    "requirementHint": "要件を入力してください。例:",
+    "placeholder": "要件を説明してください",
+    "stopped": "生成停止",
+    "thinking": "思考中",
+    "knowledgeExamples": {
+      "documentParsing": "PDF や PPT などの複雑なドキュメントを詳細に解析し、表やレイアウト構造を保持したまま段落化します",
+      "segmentQuestions": "質問ベースの検索をサポートするために段落ごとに関連する質問を生成します。",
+      "documentTags": "タグベースの検索のために、内容に基づいてドキュメントを指定したタグに分類します。"
+    },
+    "toolExamples": {
+      "publicApi": "パブリック API (天気、為替レートなど) を呼び出し、構造化された結果を返します",
+      "fileStatistics": "アップロードされた Excel または CSV ファイルを解析し、集計された統計を返します。",
+      "textFormatting": "テキスト形式を処理します。電話番号の抽出、ID 番号のマスク、日付形式の変換"
+    },
+    "applicationExamples": {
+      "productSupport": "まず製品ナレッジベースを検索し、回答が見つからない場合は丁寧に応答する製品サポートエージェントを構築します。",
+      "pricing": "製品の価格を調べることができるエージェントを構築します。",
+      "humanSupport": "必要に応じて担当者に引き継げるカスタマーサポートエージェントを構築します。"
+    },
+    "tools": {
+      "plan": "ワークフローを計画する",
+      "getCanvasDetail": "キャンバスを表示",
+      "getNodeDetail": "ノード設定を表示",
+      "getLastRun": "最新の実行を表示",
+      "listDatasource": "データソースを取得",
+      "getNodeAnchors": "ノードのアウトレットを表示する",
+      "getTools": "ツールを取得",
+      "addNode": "ノードの追加",
+      "addEdge": "エッジを追加",
+      "deleteNode": "ノードの削除",
+      "deleteEdge": "エッジの削除",
+      "configureNode": "ノードを設定",
+      "validate": "ワークフローの検証",
+      "layout": "レイアウトを自動調整",
+      "getFieldOptions": "参照可能な変数を表示",
+      "getModels": "モデルを取得",
+      "getKnowledgeList": "ナレッジベースを問い合わせる",
+      "getSkillResources": "スキルリソースを取得",
+      "update": "設定を更新",
+      "getBranches": "ブランチを表示",
+      "addBranch": "ブランチの追加",
+      "updateBranch": "ブランチを更新",
+      "deleteBranch": "ブランチの削除"
+    },
+    "errors": {
+      "modelRequired": "モデルは必須です",
+      "iterationLimit": "最大反復回数を超えました: {max}",
+      "incompleteTurn": "完全な結果が出ずにターンが終了した",
+      "modelCallFailed": "モデル呼び出しが失敗しました",
+      "incompleteStream": "ストリーミング応答に完全な結果がありません"
+    }
+  }
+}

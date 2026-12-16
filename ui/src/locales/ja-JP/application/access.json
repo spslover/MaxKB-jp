@@ -1,0 +1,60 @@
+{
+  "access": {
+    "title": "チャネルの公開",
+    "connection": {
+      "label": "接続方法",
+      "longConnection": "永続的な接続を使用する",
+      "callback": "コールバック URL を使用する",
+      "callbackHint": "設定されたコールバック URL を通じてメッセージを受信し、結果を返します。"
+    },
+    "callback": {
+      "label": "コールバック URL",
+      "pasteHint": "URL をコピーして貼り付けてください"
+    },
+    "consoles": {
+      "wecom": "WeCom 管理コンソール",
+      "dingtalk": "DingTalk オープンプラットフォーム",
+      "wechat": "WeChat 公式アカウントプラットフォーム",
+      "lark": "Lark 開発者コンソール"
+    },
+    "wecomBot": {
+      "label": "WeCom AI ボット",
+      "description": "WeCom AI ボットを構築",
+      "longConnectionHint": "ドメイン名または IP アドレスなしでメッセージを受信し、結果を返す",
+      "callbackTip": "- スマートゾーン - AI ボット - ボットの作成 - API モード - 「URL」"
+    },
+    "wecom": {
+      "label": "WeCom アプリ",
+      "description": "WeCom エージェントを構築",
+      "corporationId": "企業 ID",
+      "callbackTip": "- アプリ管理 - カスタムアプリ - 対象のアプリ - メッセージの受信 - API 設定 - 「URL」"
+    },
+    "dingtalk": {
+      "label": "DingTalk アプリ",
+      "description": "DingTalk エージェントを構築",
+      "longConnectionHint": "永続的な DingTalk ストリーム接続を使用してメッセージを受信し、ドメイン名または IP アドレスなしで結果を返します。",
+      "callbackTip": "- ボットページで、「メッセージ受信モード」をHTTPモードに設定し、上記のURLを「メッセージ受信URL」に貼り付けます。"
+    },
+    "wechat": {
+      "label": "WeChat 公式アカウント",
+      "description": "WeChat 公式アカウントのエージェントを構築",
+      "developerId": "開発者 ID（AppID）",
+      "developerSecret": "開発者シークレット（AppSecret）",
+      "token": "トークン（Token）",
+      "encodingAesKey": "メッセージの暗号化/復号キー",
+      "certified": "認証済み",
+      "callbackTip": "- 設定と開発 - 基本設定 - サーバー設定 - 「サーバー URL」"
+    },
+    "lark": {
+      "label": "Lark アプリ",
+      "description": "Lark エージェントを構築",
+      "longConnectionHint": "サブスクリプション URL を設定せずに、永続的な Lark WebSocket 接続を使用してメッセージを受信し、結果を返します。",
+      "callbackHint": "設定されたイベントサブスクリプションのコールバック URL を通じてメッセージを受信し、結果を返します。",
+      "callbackTip": "- イベントとコールバック - イベント設定 - サブスクリプション方式 - 「リクエスト URL」"
+    },
+    "slack": {
+      "label": "Slack",
+      "description": "Slack エージェントを構築"
+    }
+  }
+}

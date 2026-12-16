@@ -1,0 +1,149 @@
+{
+  "title": "ツール",
+  "createTitle": "ツールの作成",
+  "editTitle": "ツールの編集",
+  "copyTitle": "ツールのコピー",
+  "categories": {
+    "all": "すべてのツール",
+    "shared": "共有ツール"
+  },
+  "fields": {
+    "name": {
+      "placeholder": "ツール名を入力してください",
+      "requiredMessage": "ツール名は必須です"
+    },
+    "code": {
+      "requiredMessage": "Python コードが必要です"
+    }
+  },
+  "skill": {
+    "label": "スキル",
+    "createTitle": "スキルの作成",
+    "editTitle": "スキルの編集",
+    "copyTitle": "スキルのコピー",
+    "name": {
+      "placeholder": "スキル名を入力してください",
+      "requiredMessage": "スキル名は必須です"
+    },
+    "file": {
+      "label": "スキルファイル",
+      "description": "{size} MB 未満の ZIP ファイルをアップロードしてください。",
+      "requiredMessage": "スキル ZIP ファイルが必要です",
+      "sizeLimitMessage": "ファイルサイズは {size} MB 未満である必要があります。"
+    }
+  },
+  "workflow": {
+    "label": "ワークフロー",
+    "createTitle": "ワークフローの作成",
+    "editTitle": "ワークフローの編集",
+    "copyTitle": "ワークフローのコピー",
+    "name": {
+      "placeholder": "ワークフロー名を入力してください",
+      "requiredMessage": "ワークフロー名は必須です"
+    }
+  },
+  "mcp": {
+    "label": "MCP",
+    "createTitle": "MCP ツールの作成",
+    "editTitle": "MCP ツールの編集",
+    "copyTitle": "MCP ツールのコピー",
+    "serviceTitle": "MCP サーバー",
+    "settingsTitle": "MCP 設定",
+    "customService": "カスタム MCP サーバー",
+    "name": {
+      "placeholder": "MCP ツール名を入力してください",
+      "requiredMessage": "MCP ツール名は必須です"
+    },
+    "config": {
+      "description": "SSE と Streamable HTTP のみ対応しています",
+      "requiredMessage": "MCP サーバー設定は必須です",
+      "invalidMessage": "MCP サーバー設定を有効な JSON オブジェクトとして入力してください。",
+      "invalidJsonMessage": "MCP サーバー設定は有効な JSON である必要があります。"
+    },
+    "tools": {
+      "label": "MCP ツール",
+      "placeholder": "MCP ツールを選択してください",
+      "requiredMessage": "少なくとも 1 つの MCP ツールが必要です"
+    }
+  },
+  "dataSource": {
+    "createTitle": "データソースの作成",
+    "editTitle": "データソースの編集",
+    "copyTitle": "データソースのコピー",
+    "name": {
+      "placeholder": "データソース名を入力してください",
+      "requiredMessage": "データソース名は必須です"
+    },
+    "code": {
+      "requiredMessage": "Python コードが必要です"
+    }
+  },
+  "store": {
+    "title": "ツールストア",
+    "categories": {
+      "webSearch": "Web 検索",
+      "databaseSearch": "データベースクエリ"
+    },
+    "searchResults": "{count} 件の一致するツール | {count} 件の一致するツール",
+    "apply": "ツールを使用する",
+    "addTitle": "ツールの追加"
+  },
+  "help": {
+    "shownWhenUsed": "ツール使用時に表示される",
+    "hiddenWhenUsed": "ツール使用時は非表示になります"
+  },
+  "initParams": {
+    "title": "起動パラメータ"
+  },
+  "inputParams": {
+    "name": {
+      "label": "パラメータ名",
+      "placeholder": "パラメータ名を入力してください",
+      "requiredMessage": "パラメータ名は必須です"
+    },
+    "description": {
+      "label": "パラメータの説明",
+      "placeholder": "パラメータの説明を入力してください"
+    }
+  },
+  "pythonCode": {
+    "title": "ツールコード (Python)",
+    "generate": {
+      "title": "Python コードを生成",
+      "placeholder": "ツールの動作を説明してください",
+      "empty": "生成された Python コードがここに表示されます"
+    }
+  },
+  "debug": {
+    "run": "実行",
+    "resultTitle": "実行結果",
+    "runSuccess": "実行に成功しました",
+    "runFailed": "実行に失敗しました",
+    "failureMessage": "ツールの実行に失敗しました。",
+    "debugResultTitle": "デバッグ結果",
+    "answering": "回答中",
+    "requestFailedMessage": "デバッグリクエストに失敗しました ({status})",
+    "noResponseMessage": "デバッグの応答を受信しませんでした",
+    "failedMessage": "デバッグに失敗しました"
+  },
+  "delete": {
+    "title": "ツール「{name}」を削除しますか？",
+    "description": "このツールは {count} 件のリソースで使用されているため、削除すると実行に失敗します。 | このツールは {count} 件のリソースで使用されているため、削除すると実行に失敗します。",
+    "batchTitle": "選択した {count} 件のツールを削除しますか？ | 選択した {count} 件のツールを削除しますか？"
+  },
+  "disable": {
+    "title": "ツール「{name}」を無効にしますか？",
+    "description": "このツールを使用するリソースは実行時に失敗します。"
+  },
+  "messages": {
+    "publishBeforeEnabling": "このツールを有効にする前に、ワークフローを公開してください。",
+    "createUnsupported": "リソース管理ではツールを作成できません。",
+    "missingWorkspace": "ツールにワークスペース情報がありません"
+  },
+  "updateVersion": {
+    "action": "バージョンを更新",
+    "title": "ツール「{name}」を更新しますか？",
+    "description": "このツールを更新すると、それを使用するリソースに影響が出る可能性があります。",
+    "success": "バージョンを更新しました"
+  }
+}

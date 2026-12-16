@@ -1,0 +1,26 @@
+{
+  "paragraph": {
+    "detailTitle": "段落の詳細",
+    "relatedQuestions": {
+      "label": "関連する質問",
+      "requiredMessage": "関連する質問は必須です",
+      "lengthMessage": "質問は{max}文字を超えてはなりません"
+    },
+    "actions": {
+      "add": "段落の追加",
+      "insertAbove": "段落を上に挿入",
+      "movePosition": "位置を移動"
+    },
+    "position": {
+      "top": "先頭に移動",
+      "up": "上に移動",
+      "down": "下に移動",
+      "bottom": "一番下に移動"
+    },
+    "delete": {
+      "title": "段落「{name}」を削除しますか？",
+      "batchTitle": "選択した {count} 件の段落を削除しますか？ | 選択した {count} 件の段落を削除しますか？"
+    },
+    "empty": "段落なし"
+  }
+}

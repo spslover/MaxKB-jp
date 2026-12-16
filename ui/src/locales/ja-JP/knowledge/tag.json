@@ -1,0 +1,54 @@
+{
+  "tags": {
+    "title": "タグ管理",
+    "label": "タグ",
+    "untagged": "タグなし",
+    "settings": "タグ設定",
+    "key": {
+      "label": "タグ名",
+      "placeholder": "タグ名を入力してください",
+      "selectPlaceholder": "タグを選択してください",
+      "requiredMessage": "タグ名は必須です",
+      "selectRequiredMessage": "タグは必須です"
+    },
+    "value": {
+      "label": "タグ値",
+      "placeholder": "タグ値を入力してください",
+      "selectPlaceholder": "タグ値を選択してください",
+      "requiredMessage": "タグ値は必須です",
+      "selectRequiredMessage": "タグ値は必須です",
+      "unavailableMessage": "このタグ値は使用できなくなりました。別の値を選択してください。"
+    },
+    "actions": {
+      "add": "タグを追加",
+      "create": "タグの作成",
+      "createValue": "タグ値の作成",
+      "addValue": "タグ値を追加",
+      "edit": "タグを編集",
+      "editValue": "タグ値を編集"
+    },
+    "documents": {
+      "title": "ドキュメントを関連付ける",
+      "related": "関連ドキュメント",
+      "unrelated": "未関連のドキュメント"
+    },
+    "images": {
+      "title": "関連画像",
+      "related": "関連画像",
+      "unrelated": "未関連の画像"
+    },
+    "import": {
+      "title": "タグをインポート",
+      "downloadTemplate": "テンプレートをダウンロード",
+      "unsupportedFormatMessage": "XLS および XLSX ファイルのみ対応しています。"
+    },
+    "delete": {
+      "title": "タグ「{name}」を削除しますか？",
+      "batchTitle": "選択した {count} 件のタグを削除しますか？ | 選択した {count} 件のタグを削除しますか？",
+      "description": "タグを削除すると、そのタグを使用しているリソースからもタグが削除されます。慎重に進めてください。"
+    },
+    "messages": {
+      "duplicateTag": "このタグ名と値はすでにリストにあります。"
+    }
+  }
+}

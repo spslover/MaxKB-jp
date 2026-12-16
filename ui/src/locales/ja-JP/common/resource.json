@@ -1,0 +1,28 @@
+{
+  "relations": {
+    "title": "関連リソースを表示",
+    "label": "関連リソース",
+    "dependency": "依存するリソース",
+    "dependent": "依存されているリソース"
+  },
+  "selected": "選択したリソース",
+  "shared": "共有",
+  "dataSource": {
+    "label": "データソース",
+    "selectTitle": "データソースを選択してください",
+    "typeLabel": "データソースの種類",
+    "documentsUnavailableMessage": "ここではデータソースファイルを参照できません。"
+  },
+  "mcpConfig": {
+    "title": "MCP サーバー設定"
+  },
+  "templateStore": {
+    "title": "テンプレートライブラリ",
+    "searchResults": "{count} 件の一致するテンプレート | {count} 件の一致するテンプレート",
+    "apply": "テンプレートを使用する",
+    "missingDownloadUrl": "このテンプレートは、ダウンロード URL がないため使用できません。"
+  },
+  "messages": {
+    "unsupportedScope": "この操作は現在のリソーススコープではサポートされていません。"
+  }
+}

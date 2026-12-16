@@ -72,6 +72,57 @@ h6 {
   line-height: var(--mk-line-height-base);
 }
 
+/* 日语排版：严格禁则处理、长文案换行与 Element Plus 控件字体继承。 */
+html[lang^='ja'],
+html[lang^='ja'] body {
+  font-family: var(--mk-font-family);
+}
+
+html[lang^='ja'] body {
+  font-feature-settings: 'palt' 0;
+  line-break: strict;
+  overflow-wrap: break-word;
+  text-rendering: optimizeLegibility;
+  word-break: normal;
+}
+
+html[lang^='ja'] button,
+html[lang^='ja'] input,
+html[lang^='ja'] select,
+html[lang^='ja'] textarea,
+html[lang^='ja'] .el-input__inner,
+html[lang^='ja'] .el-textarea__inner,
+html[lang^='ja'] .el-button,
+html[lang^='ja'] .el-form-item__label,
+html[lang^='ja'] .el-dropdown-menu__item,
+html[lang^='ja'] .el-menu-item,
+html[lang^='ja'] .el-table .cell {
+  font-family: var(--mk-font-family);
+  letter-spacing: 0;
+  line-break: strict;
+}
+
+html[lang^='ja'] .el-button:not(.is-circle):not(.is-link):not(.is-text) {
+  height: auto;
+  line-height: 1.4;
+  min-height: 32px;
+  padding-bottom: 6px;
+  padding-top: 6px;
+  white-space: normal;
+}
+
+html[lang^='ja'] .el-form-item__error,
+html[lang^='ja'] .el-form-item__label,
+html[lang^='ja'] .el-dropdown-menu__item,
+html[lang^='ja'] .el-message-box__message,
+html[lang^='ja'] .el-message__content,
+html[lang^='ja'] .el-popper,
+html[lang^='ja'] .el-table .cell,
+html[lang^='ja'] .el-tooltip__popper {
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
 /* badge */
 .mk-badge {
   align-items: center;

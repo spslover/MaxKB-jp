@@ -1,14 +1,19 @@
 """Audit, repair and rebuild helpers for the PG metadata Milvus vector mirror."""
 
 import json
+import time
 from typing import Dict, Iterable, List
 
 from common.exception.app_exception import AppApiException
 from common.utils.logger import maxkb_logger
+from django.core.cache import cache
 from django.utils.translation import gettext_lazy as _
 from knowledge.models import Embedding, Knowledge
 
 AUDIT_BATCH_SIZE = 500
+VECTOR_CONSISTENCY_CACHE_KEY = "maxkb:vector:consistency:summary"
+VECTOR_CONSISTENCY_TIMESTAMP_CACHE_KEY = "maxkb:vector:consistency:audited_at"
+VECTOR_CONSISTENCY_CACHE_TTL = 7 * 24 * 3600
 _METADATA_FIELDS = ("document_id", "paragraph_id", "is_active", "source_id", "source_type")
 
 
@@ -21,6 +26,8 @@ def _require_milvus_store(store):
         not hasattr(store, "_has_collection")
         or not hasattr(store, "_query_records")
         or not hasattr(store, "_upsert_records")
+        or not hasattr(store, "_list_ids")
+        or not hasattr(store, "_delete_ids")
     ):
         raise AppApiException(400, _("Vector consistency tools require the Milvus vector store"))
     return store
@@ -29,16 +36,17 @@ def _require_milvus_store(store):
 def _parse_embedding(value):
     if value is None:
         return None
-    if isinstance(value, (list, tuple)):
-        return [float(item) for item in value]
     if isinstance(value, str):
         try:
-            parsed = json.loads(value)
+            value = json.loads(value)
         except (TypeError, ValueError):
             return None
-        if isinstance(parsed, list):
-            return [float(item) for item in parsed]
-    return None
+    if not isinstance(value, (list, tuple)):
+        return None
+    try:
+        return [float(item) for item in value]
+    except (TypeError, ValueError):
+        return None
 
 
 def _metadata_matches(pg_row: Dict, milvus_row: Dict) -> bool:
@@ -87,9 +95,11 @@ def audit_milvus_consistency(knowledge_ids: Iterable[str] | None = None, store=N
     store = _require_milvus_store(store)
     totals = {
         "pg_rows": 0,
+        "milvus_rows": 0,
         "consistent": 0,
         "missing_in_milvus": 0,
         "metadata_mismatch": 0,
+        "orphan_in_milvus": 0,
     }
     details = {}
     for knowledge_id in _knowledge_ids(knowledge_ids):
@@ -103,15 +113,23 @@ def audit_milvus_consistency(knowledge_ids: Iterable[str] | None = None, store=N
                 "source_type",
             )
         )
+        collection_exists = bool(store._has_collection(knowledge_id, raise_on_error=True))
+        milvus_ids = set()
+        if collection_exists:
+            milvus_ids = {str(record_id) for record_id in store._list_ids(knowledge_id) if str(record_id)}
         info = {
             "pg_rows": len(rows),
-            "collection_exists": bool(store._has_collection(knowledge_id, raise_on_error=True)),
+            "milvus_rows": len(milvus_ids),
+            "collection_exists": collection_exists,
             "consistent": 0,
             "missing_in_milvus": 0,
             "metadata_mismatch": 0,
+            "orphan_in_milvus": 0,
             "missing_ids": [],
             "mismatch_ids": [],
+            "orphan_ids": [],
         }
+        pg_ids = {str(row["id"]) for row in rows}
         if rows:
             if info["collection_exists"]:
                 ids = [str(row["id"]) for row in rows]
@@ -128,12 +146,36 @@ def audit_milvus_consistency(knowledge_ids: Iterable[str] | None = None, store=N
                     info["metadata_mismatch"] += 1
                 else:
                     info["consistent"] += 1
+        orphan_ids = sorted(milvus_ids - pg_ids)
+        info["orphan_ids"] = orphan_ids
+        info["orphan_in_milvus"] = len(orphan_ids)
         details[knowledge_id] = info
         totals["pg_rows"] += info["pg_rows"]
+        totals["milvus_rows"] += info["milvus_rows"]
         totals["consistent"] += info["consistent"]
         totals["missing_in_milvus"] += info["missing_in_milvus"]
         totals["metadata_mismatch"] += info["metadata_mismatch"]
-    totals["inconsistent"] = totals["missing_in_milvus"] + totals["metadata_mismatch"]
+        totals["orphan_in_milvus"] += info["orphan_in_milvus"]
+    totals["inconsistent"] = (
+        totals["missing_in_milvus"] + totals["metadata_mismatch"] + totals["orphan_in_milvus"]
+    )
+    try:
+        cache.set(
+            VECTOR_CONSISTENCY_CACHE_KEY,
+            {
+                "pg_rows": totals["pg_rows"],
+                "milvus_rows": totals["milvus_rows"],
+                "consistent": totals["consistent"],
+                "missing_in_milvus": totals["missing_in_milvus"],
+                "metadata_mismatch": totals["metadata_mismatch"],
+                "orphan_in_milvus": totals["orphan_in_milvus"],
+                "inconsistent": totals["inconsistent"],
+            },
+            timeout=VECTOR_CONSISTENCY_CACHE_TTL,
+        )
+        cache.set(VECTOR_CONSISTENCY_TIMESTAMP_CACHE_KEY, time.time(), timeout=VECTOR_CONSISTENCY_CACHE_TTL)
+    except Exception as exc:
+        maxkb_logger.warning("Failed to cache Milvus consistency summary: %s", exc)
     return {"knowledge": details, "totals": totals}
 
 
@@ -145,7 +187,7 @@ def repair_milvus_consistency(knowledge_ids: Iterable[str] | None = None, store=
     """
     store = _require_milvus_store(store)
     report = audit_milvus_consistency(knowledge_ids=knowledge_ids, store=store)
-    repaired = {"metadata": 0, "missing": 0}
+    repaired = {"metadata": 0, "missing": 0, "orphan": 0}
     unresolved = {}
     for knowledge_id, info in report["knowledge"].items():
         records = []
@@ -198,6 +240,10 @@ def repair_milvus_consistency(knowledge_ids: Iterable[str] | None = None, store=
                     repaired["missing"] += 1
                 except (TypeError, ValueError):
                     unresolved.setdefault(knowledge_id, []).append(embedding_id)
+        orphan_ids = info.get("orphan_ids") or []
+        if orphan_ids:
+            store._delete_ids(knowledge_id, orphan_ids)
+            repaired["orphan"] += len(orphan_ids)
         if records:
             store._upsert_records(knowledge_id, records)
     return {"repaired": repaired, "unresolved": unresolved, "audit": report}

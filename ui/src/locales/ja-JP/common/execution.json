@@ -1,0 +1,33 @@
+{
+  "records": {
+    "title": "実行履歴",
+    "view": "実行履歴の表示",
+    "resourceType": "リソースの種類",
+    "executionTime": "実行時間",
+    "initiator": "実行者",
+    "triggerSource": "トリガーソース"
+  },
+  "details": {
+    "title": "実行の詳細",
+    "empty": "実行の詳細はありません",
+    "input": "入力",
+    "output": "出力",
+    "inputParams": "入力パラメータ",
+    "outputParams": "出力パラメータ",
+    "retrievalContent": "コンテンツの検索",
+    "currentChat": "現在のチャット",
+    "history": "履歴",
+    "answer": "回答",
+    "errorMessage": "エラーメッセージ",
+    "errorLog": "エラーログ"
+  },
+  "result": {
+    "title": "実行結果",
+    "success": "実行に成功しました",
+    "failure": "実行に失敗しました"
+  },
+  "cancel": {
+    "label": "実行のキャンセル",
+    "title": "現在実行中のタスクをキャンセルしますか？"
+  }
+}

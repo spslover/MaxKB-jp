@@ -1,7 +1,10 @@
 import os
+import re
 from pathlib import Path
 
 from celery.signals import heartbeat_sent, worker_ready, worker_shutdown
+
+_UNSAFE_WORKER_NAME = re.compile(r"[^A-Za-z0-9_.-]+")
 
 
 def get_worker_heartbeat_dir() -> Path:
@@ -19,7 +22,8 @@ def get_worker_heartbeat_dir() -> Path:
 def _worker_name(sender) -> str:
     eventer = getattr(sender, "eventer", None)
     hostname = getattr(eventer, "hostname", None) or getattr(sender, "hostname", None) or "worker"
-    return str(hostname).split("@")[0]
+    sanitized = _UNSAFE_WORKER_NAME.sub("_", str(hostname).split("@")[0])
+    return sanitized[:128] or "worker"
 
 
 def _touch_worker_file(prefix: str, worker_name: str):

@@ -1,5 +1,6 @@
 :root {
   --mk-font-family: 'PingFang SC', AlibabaPuHuiTi !important;
+  --el-font-family: var(--mk-font-family);
   --mk-primary: #3370ff;
   --mk-primary-rgb: 51 112 255;
   --mk-primary-gradient-end: #7f3bf5;
@@ -53,4 +54,14 @@
   // 对话
   --mk-chat-sidebar-width: 280px;
   --mk-chat-right-width: 420px;
+}
+
+/* 日语系统环境：优先使用日文字体，避免中文汉字字形回退；日文行高略增以提升可读性。 */
+:root:lang(ja),
+html[lang^='ja'] {
+  --mk-font-family:
+    'Noto Sans JP', 'Noto Sans CJK JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Yu Gothic',
+    'Meiryo', 'BIZ UDPGothic', 'IPAexGothic', 'IPAPGothic', 'MS PGothic', system-ui, -apple-system, 'Segoe UI', sans-serif !important;
+  --el-font-family: var(--mk-font-family);
+  --mk-line-height-base: 23px;
 }

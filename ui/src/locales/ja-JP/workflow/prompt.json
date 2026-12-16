@@ -1,0 +1,28 @@
+{
+  "systemPrompt": {
+    "label": "システムプロンプト",
+    "placeholder": "システムプロンプト。{reference} などのシステム変数を参照できます。",
+    "description": "モデルが果たすロール、またはモデルが従う指示を定義する"
+  },
+  "userPrompt": {
+    "label": "ユーザープロンプト",
+    "placeholder": "ユーザープロンプト。{reference} などのシステム変数を参照できます。",
+    "description": "ユーザーがモデルに送信する質問または指示",
+    "requiredMessage": "ユーザープロンプトが必要です"
+  },
+  "positivePrompt": {
+    "label": "ポジティブプロンプト",
+    "requiredMessage": "肯定的なプロンプトが必要です"
+  },
+  "negativePrompt": {
+    "label": "ネガティブプロンプト",
+    "detailLabel": "ネガティブプロンプト",
+    "videoPlaceholder": "色やグラフィックコンテンツなど、動画から除外したい内容を説明してください。",
+    "description": "生成する画像または動画から除外したい要素を説明してください"
+  },
+  "promptGeneration": {
+    "title": "プロンプトを生成",
+    "placeholder": "プロンプトトピックを入力してください",
+    "empty": "生成されたプロンプトがここに表示されます"
+  }
+}

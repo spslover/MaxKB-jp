@@ -1,0 +1,33 @@
+{
+  "delete": {
+    "title": "API キー「{name}」を削除しますか？",
+    "description": "この API キーを使用するサービスは、削除後は API にアクセスできなくなります。慎重に作業を進めてください。"
+  },
+  "editTitle": "API キーを編集",
+  "safetyHint": "このキーは安全に保管し、公開しないでください。",
+  "gotIt": "了解",
+  "expiration": {
+    "label": "有効期限",
+    "placeholder": "有効期限を選択してください",
+    "requiredMessage": "有効期限は必須です",
+    "futureMessage": "現在の時刻より後の有効期限を選択してください",
+    "never": "無期限",
+    "expired": "期限切れ",
+    "validDays": "{count} 日間有効 | {count} 日間有効",
+    "minutes": "あと {count} 分で期限切れ | あと {count} 分で期限切れ",
+    "hours": "あと {count} 時間で期限切れ | あと {count} 時間で期限切れ",
+    "days": "あと {count} 日で期限切れ | あと {count} 日で期限切れ"
+  },
+  "cors": {
+    "label": "CORS 設定",
+    "opened": "オン",
+    "closed": "オフ",
+    "placeholder": "許可するオリジンを入力してください。空欄にするとオリジン制限はありません。\n1 行に 1 つのオリジンを入力してください。例:"
+  },
+  "chatUser": {
+    "label": "マイ API キー",
+    "description": "各ユーザーは 1 つの API キーを持ち、同じ権限を持つ現在のチャットユーザーに関連付けられています。リセットすると、古いキーはすぐに無効になります。",
+    "agentChat": "エージェントチャット",
+    "knowledgeRetrieval": "ナレッジベースの検索"
+  }
+}

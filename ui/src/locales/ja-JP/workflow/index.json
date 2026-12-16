@@ -1,0 +1,90 @@
+{
+  "title": "ワークフロー",
+  "userInput": {
+    "title": "ユーザー入力",
+    "currentForm": "現在のフォーム",
+    "exposedFields": {
+      "label": "公開パラメータ",
+      "description": "モデル、ナレッジベース、スイッチ、日付、ツリー選択、単一選択、および複数選択のコントロールのみがサポートされています。"
+    },
+    "menuTitle": {
+      "label": "その他のパラメータのメニュータイトル"
+    },
+    "invalidParameterMessage": "パラメータは文字、数字、アンダースコアのみをサポートします"
+  },
+  "parameters": {
+    "duplicateMessage": "パラメータはすでに存在します",
+    "invalidMessage": "文字、数字、アンダースコアのみが使用できます"
+  },
+  "variable": {
+    "label": "変数",
+    "placeholder": "変数を入力してください",
+    "selectPlaceholder": "変数を選択してください",
+    "requiredMessage": "変数は必須です",
+    "selectRequiredMessage": "変数は必須です",
+    "duplicateMessage": "変数はすでに存在します",
+    "invalidMessage": "変数には文字、数字、アンダースコアを含めることができます",
+    "add": "変数の追加",
+    "edit": "変数の編集",
+    "input": {
+      "label": "入力変数",
+      "requiredMessage": "入力変数は必須です"
+    }
+  },
+  "globalVariables": {
+    "title": "グローバル変数"
+  },
+  "conversationVariables": {
+    "title": "会話変数"
+  },
+  "referenceVariable": {
+    "placeholder": "変数参照を選択してください",
+    "requiredMessage": "変数参照は必須です",
+    "invalidMessage": "無効な変数参照です",
+    "missingMessage": "参照された変数が存在しません"
+  },
+  "inputContent": {
+    "label": "入力内容",
+    "placeholder": "入力内容を選択してください",
+    "requiredMessage": "入力内容は必須です"
+  },
+  "document": {
+    "label": "ドキュメント",
+    "list": "ドキュメント一覧",
+    "placeholder": "ドキュメントを選択してください",
+    "requiredMessage": "ドキュメントは必須です",
+    "paragraphPreviewHint": "各ドキュメントの最初の {count} 段落のみが表示されます",
+    "characterPreviewHint": "プレビューはドキュメントあたり {count} 文字に制限されています"
+  },
+  "searchQuestion": {
+    "label": "検索する質問",
+    "placeholder": "検索する質問を選択してください",
+    "requiredMessage": "検索する質問は必須です"
+  },
+  "searchScope": {
+    "label": "検索範囲",
+    "placeholder": "関連するナレッジベースを選択してください"
+  },
+  "showInSources": "結果をナレッジベースのソースに表示する",
+  "audioFile": {
+    "label": "音声ファイル"
+  },
+  "history": {
+    "label": "チャット履歴"
+  },
+  "thinking": {
+    "label": "推論を表示",
+    "description": "モデルによって返される推論タグを設定します。これらのタグ間のコンテンツは推論として扱われます。",
+    "process": "推論プロセス",
+    "start": "開始",
+    "end": "終了"
+  },
+  "answer": {
+    "label": "回答内容",
+    "aiLabel": "AI 回答内容"
+  },
+  "returnContent": {
+    "label": "返却する内容",
+    "description": "無効にすると、このノードのコンテンツはユーザーに表示されません。有効にするとノードの出力が表示されます。"
+  }
+}

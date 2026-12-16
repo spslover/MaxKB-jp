@@ -1,0 +1,30 @@
+{
+  "title": "ロール管理",
+  "createTitle": "ロールの作成",
+  "renameTitle": "ロール名の変更",
+  "internalLabel": "システム",
+  "name": {
+    "label": "ロール名",
+    "placeholder": "ロール名を入力してください",
+    "requiredMessage": "ロール名は必須です"
+  },
+  "inheritedRole": {
+    "label": "継承されたロール",
+    "requiredMessage": "継承されたロールが必要です"
+  },
+  "types": {
+    "admin": "システム管理者",
+    "workspaceAdmin": "ワークスペース管理者",
+    "user": "標準ユーザー"
+  },
+  "permission": {
+    "title": "権限の設定",
+    "category": "カテゴリ",
+    "module": "モジュール",
+    "target": "対象"
+  },
+  "delete": {
+    "title": "ロール「{name}」を削除しますか？",
+    "description": "削除後は、すべてのメンバーがこのロールから削除されます。慎重に作業を進めてください。"
+  }
+}

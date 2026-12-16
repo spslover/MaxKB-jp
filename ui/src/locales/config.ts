@@ -13,6 +13,7 @@ const BUILTIN_LOCALE_OPTIONS: LocaleOption[] = [
   { value: 'zh-CN', label: '简体中文' },
   { value: 'zh-Hant', label: '繁體中文' },
   { value: 'en-US', label: 'English' },
+  { value: 'ja-JP', label: '日本語' },
 ]
 
 export const LOCALE_OPTIONS = reactive<LocaleOption[]>(BUILTIN_LOCALE_OPTIONS.map((option) => ({ ...option })))
@@ -24,6 +25,7 @@ export const MARKDOWN_LOCALES: Record<string, string> = {
   'zh-CN': 'zh-CN',
   'zh-Hant': 'zh-TW',
   'en-US': 'en-US',
+  'ja-JP': 'ja-JP',
 }
 
 /** 注册运行时部署的外置语言，重复加载时只更新显示名称。 */

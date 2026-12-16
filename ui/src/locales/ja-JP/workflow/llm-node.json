@@ -1,0 +1,63 @@
+{
+  "llm": {
+    "description": "単一のモデル呼び出しでコンテンツまたはツール呼び出しを生成する",
+    "context": {
+      "label": "コンテキスト",
+      "description": "有効にすると、選択した変数がこの呼び出しのコンテキストとして組み込まれます。無効にすると、モデルは現在の入力のみを使用して応答します。",
+      "placeholder": "コンテキスト変数を選択してください",
+      "requiredMessage": "コンテキスト変数は必須です"
+    },
+    "tools": {
+      "label": "ツールの定義",
+      "description": "OpenAI 関数呼び出し形式を使用してツールを定義します。モデルはこれらの定義を使用して、呼び出すツールを決定します。ここではツールは実行されません。リクエスト (ツール名と引数) は、tool_calls で返されます。",
+      "placeholder": "ツール変数を選択してください",
+      "addTitle": "ツールの追加",
+      "editTitle": "ツールの編集"
+    },
+    "toolName": {
+      "label": "ツール名",
+      "placeholder": "ツール名を入力してください",
+      "requiredMessage": "ツール名は必須です",
+      "duplicateMessage": "ツール名はすでに存在します",
+      "missingMessage": "ツール名が見つかりません"
+    },
+    "toolDescription": {
+      "label": "ツールの説明",
+      "placeholder": "ツールの説明を入力してください",
+      "requiredMessage": "ツールの説明は必須です"
+    },
+    "toolParameters": {
+      "label": "ツールパラメータ",
+      "addTitle": "ツールパラメータを追加",
+      "editTitle": "ツールパラメータの編集",
+      "empty": "パラメータなし",
+      "nameRequiredMessage": "パラメータ名は必須です",
+      "nameLengthMessage": "パラメータ名は {max} 文字を超えることはできません",
+      "typeMessage": "パラメータ {name} のデータ型はサポートされていません",
+      "descriptionMessage": "パラメータ {name} の説明は、{max} 文字以内のテキストである必要があります"
+    },
+    "dataType": {
+      "placeholder": "データ型を選択してください",
+      "requiredMessage": "データ型は必須です"
+    },
+    "jsonParse": {
+      "label": "JSON 解析",
+      "placeholder": "解析する JSON テキストを入力してください",
+      "invalidMessage": "JSON の解析に失敗しました。フォーマットを確認してください",
+      "action": "解析"
+    },
+    "toolImport": {
+      "title": "ツールをインポート",
+      "placeholder": "OpenAI のツール形式で JSON を貼り付けてください。例:",
+      "invalidMessage": "有効なツール定義が見つかりません",
+      "weatherDescription": "天気を取得する",
+      "cityDescription": "都市名"
+    },
+    "reasoningKey": "推論キー",
+    "refusal": "拒否コンテンツ",
+    "isRefusal": "拒否",
+    "usage": "トークン使用量",
+    "toolCalls": "ツール呼び出し",
+    "finishReason": "終了理由"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "variableAssign": {
+    "label": "変数の割り当て",
+    "description": "グローバル変数の値を更新する",
+    "value": {
+      "label": "値"
+    }
+  },
+  "variableAggregation": {
+    "label": "変数の集計",
+    "description": "変数グループを 1 つの出力にマージする",
+    "strategy": {
+      "label": "集約戦略",
+      "requiredMessage": "集約戦略は必須です",
+      "firstNonNull": "各グループ内の最初の null 以外の値を返します。",
+      "firstNonNullDescription": "変数の各グループから最初の非 null 値を返します。",
+      "array": "各グループの変数を配列として返します (Array)",
+      "dict": "各グループの変数を辞書 (Dict) として返します。"
+    },
+    "group": {
+      "add": "グループを追加",
+      "edit": "グループの編集"
+    },
+    "key": {
+      "placeholder": "キー名を入力してください",
+      "requiredMessage": "キー名は必須です"
+    }
+  },
+  "variableSplitting": {
+    "label": "変数の分割",
+    "description": "JSON パスを使用して JSON 変数を分割する",
+    "variables": {
+      "label": "分割する変数",
+      "requiredMessage": "少なくとも 1 つの分割変数が必要です"
+    },
+    "expression": {
+      "label": "式",
+      "placeholder": "式を入力してください",
+      "description": "JSON パス式を使用して変数を分割します。例: {example}",
+      "requiredMessage": "式は必須です",
+      "viewDetails": "詳細を表示"
+    }
+  },
+  "parameterExtraction": {
+    "label": "パラメータの抽出",
+    "description": "モデルを使用して構造化パラメータを抽出する",
+    "parameters": {
+      "label": "抽出するパラメータ",
+      "requiredMessage": "少なくとも 1 つの抽出パラメータが必要です",
+      "invalidMessage": "パラメータには文字、数字、アンダースコアを含めることができます"
+    },
+    "type": {
+      "label": "タイプ",
+      "placeholder": "パラメータのタイプを選択してください",
+      "requiredMessage": "パラメータのタイプは必須です"
+    }
+  }
+}

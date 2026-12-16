@@ -1,0 +1,40 @@
+{
+  "label": "ポータル",
+  "title": "ポータルアクセス設定",
+  "loginTitle": "ポータルログイン",
+  "name": {
+    "default": "エージェントポータル",
+    "placeholder": "ポータル名を入力してください",
+    "requiredMessage": "ポータル名は必須です"
+  },
+  "access": {
+    "title": "アクセス設定",
+    "web": {
+      "label": "Web アクセス",
+      "description": "URL を通じてポータルページへのアクセスを許可します。"
+    },
+    "agentApi": {
+      "label": "エージェントチャット API",
+      "description": "チャットユーザーが API キーを使用して、API 経由でエージェントとチャットできるようにします。"
+    },
+    "agentMcp": {
+      "label": "エージェント MCP サービス",
+      "description": "チャットユーザーが API キーを使用して、エージェントの MCP サービスを呼び出せるようにします。"
+    },
+    "knowledgeMcp": {
+      "label": "ナレッジベース MCP サービス",
+      "description": "チャットユーザーが API キーを使用して、ナレッジベース検索用の MCP サービスを呼び出せるようにします。"
+    }
+  },
+  "cors": {
+    "title": "CORS 設定",
+    "placeholder": "許可するオリジンを入力してください。有効時に空欄にすると、すべてのオリジンが許可されます。\n1 行に 1 つのオリジンを入力してください。例:\nhttp://127.0.0.1:5678\nhttps://dataease.io"
+  },
+  "selectApplicationTitle": "エージェントを選択してください",
+  "noMatchingApplications": "一致するエージェントがありません",
+  "noAvailableApplications": "対応可能なエージェントがいません",
+  "noDescription": "説明はまだありません",
+  "clearConversations": "チャットをクリア",
+  "clearAllDescription": "すべてのエージェントのチャット履歴が削除されます。これを元に戻すことはできません。",
+  "clearApplicationTitle": "このエージェントのチャット履歴をすべてクリアしますか？"
+}

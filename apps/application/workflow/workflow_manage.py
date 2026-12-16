@@ -118,10 +118,18 @@ class WorkflowManage:
                 self._timeout_timer = threading.Timer(timeout, self._on_run_timeout)
                 self._timeout_timer.daemon = True
                 self._timeout_timer.start()
-        self.nodes.append(self.start_node)
-        self.node_dict = {node.node.id: node for node in self.nodes}
-        self.mark_node_started(self.start_node.node.id)
-        self._run_async(self.start_node)
+        try:
+            self.nodes.append(self.start_node)
+            self.node_dict = {node.node.id: node for node in self.nodes}
+            self.mark_node_started(self.start_node.node.id)
+            self._run_async(self.start_node)
+        except Exception as exc:
+            maxkb_logger.error("Workflow failed to start: %s", exc, exc_info=True)
+            with self._lock:
+                if self.error is None:
+                    self.error = exc
+                self.done = True
+            self.end(self.error)
 
     def _run(self, node):
         node.run()
@@ -154,8 +162,13 @@ class WorkflowManage:
         maxkb_logger.warning("Workflow node execution timed out (node=%s)", getattr(node, "id", None))
         try:
             node.cancel()
-        except Exception:
-            pass
+        except Exception as exc:
+            maxkb_logger.warning(
+                "Failed to cancel timed out workflow node (node=%s): %s", getattr(node, "id", None), exc
+            )
+            with self._lock:
+                if node.status in (Status.RUNNING, Status.BEFORE_RUNNING):
+                    node.status = Status.CANCELLED
         self.assertion_end(error=self.error)
 
     def next_nodes(self, nodes: Optional[List[Node]]):
@@ -178,7 +191,7 @@ class WorkflowManage:
             instances = [
                 get_node_class(n.type, self.workflow_type)(n, self, get_node_parameters)
                 for n in nodes
-                if (n.properties.get("disabled") != True)
+                if (n.properties.get("disabled") is not True)
             ]
             self.nodes.extend(instances)
             for node in instances:
@@ -275,6 +288,22 @@ class WorkflowManage:
         def run_node():
             try:
                 self._run(node)
+            except Exception as exc:
+                maxkb_logger.error(
+                    "Workflow node execution raised unhandled error (node=%s): %s",
+                    getattr(node, "id", None) or getattr(node.node, "id", None),
+                    exc,
+                    exc_info=True,
+                )
+                should_end = False
+                with self._lock:
+                    if not self.done:
+                        if self.error is None:
+                            self.error = exc
+                        self.done = True
+                        should_end = True
+                if should_end:
+                    self.end(self.error)
             finally:
                 if node_timer is not None:
                     node_timer.cancel()

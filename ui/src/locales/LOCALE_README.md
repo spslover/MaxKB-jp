@@ -1,11 +1,11 @@
 # 国际化规则
 
-本文维护 `src/locales` 的目录、命名空间、文案归属和使用规则。内置 `zh-CN`、`zh-Hant`、`en-US`，支持部署外置语言包（例如日语 `ja-JP` 文件夹或 ZIP：包含 `.po` 与带 `lang` 字段的 `ja-JP.json`）；默认语言及缺失文案回退为简体中文。
+本文维护 `src/locales` 的目录、命名空间、文案归属和使用规则。内置 `zh-CN`、`zh-Hant`、`en-US`、`ja-JP`，支持部署外置语言包（文件夹或 ZIP：包含 `.po` 与带 `lang` 字段的 `<locale>.json`）；默认语言及缺失文案回退为简体中文。日文环境会根据浏览器语言自动匹配 `ja-JP`，并提供日文字体栈、行高与禁则换行优化。
 文档描述当前实现，不作为翻译进度清单；页面行为、组件接口和画布协议分别见 [页面规则](../views/VIEW_README.md)、[组件规则](../components/COMPONENT_README.md)、[工作流规则](../workflow-canvas/WORKFLOW_README.md)。
 
 ## 目录与命名空间
 
-按业务含义组织语言包，不按页面或组件位置复制文案。三种语言使用相同的文件路径、key、字段类型和排列顺序。
+按业务含义组织语言包，不按页面或组件位置复制文案。内置语言（`zh-CN`、`zh-Hant`、`en-US`、`ja-JP`）使用相同的文件路径、key、字段类型和排列顺序；日文以 `en-US` 为语义参考。
 `common/`、`system/` 是分类目录，只整理文件，不增加调用前缀；`application/`、`knowledge/`、`workflow/` 是业务目录，目录名就是命名空间。
 
 ### 公共能力
@@ -240,11 +240,12 @@ Vue 组件显式导入 `useI18n`，使用 `useI18n({ useScope: 'global' })`；�
 | 跨标签页     | 监听 MaxKB-locale                    | createAppI18n(user, null)，不监听语言缓存 |
 
 保存语言不刷新页面，后续档案加载继续采用账号语言；请求头沿用 user.language。
-英语变体归 en-US，zh-Hant／TW／HK／MO 归 zh-Hant，显式 zh-Hans 优先简体；
+英语变体归 en-US，zh-Hant／TW／HK／MO 归 zh-Hant，显式 zh-Hans 优先简体，日语变体（ja／ja-JP）归 ja-JP；
 其余语言按[外置包规则](#外置语言包)解析和回退。
 
-App.vue 按 locale 配置 Element Plus；Day.js 使用 zh-cn／zh-tw 和内置 en，不改变时区或数据值。
-Markdown 语言包由入口 configureMarkdownEditor 注册，繁体映射 zh-TW；切换语言只更新属性，不重建编辑器。
+App.vue 按 locale 配置 Element Plus，并同步 Day.js 语言（zh-cn／zh-tw／en／ja），不改变时区或数据值。
+Markdown 语言包由入口 configureMarkdownEditor 注册，繁体映射 zh-TW，日语映射 ja-JP（@vavt/cm-extension 的 jp-JP 语言包）；切换语言只更新属性，不重建编辑器。
+日文排版通过 html[lang^='ja'] 与 :root:lang(ja) 应用日文字体栈、23px 基础行高、严格禁则与长文案换行规则。
 外置语言缺少编辑器语言包时回退默认语言。
 入口 import、样式、初始化和插件注册顺序遵循 [AGENTS.md](../../AGENTS.md#import-顺序)，不得因国际化重排。
 

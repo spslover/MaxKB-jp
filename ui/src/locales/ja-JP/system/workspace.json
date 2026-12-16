@@ -1,0 +1,19 @@
+{
+  "title": "ワークスペース",
+  "all": "すべてのワークスペース",
+  "default": "デフォルトのワークスペース",
+  "createTitle": "ワークスペースの作成",
+  "renameTitle": "ワークスペースの名前を変更する",
+  "name": {
+    "label": "ワークスペース名",
+    "placeholder": "ワークスペース名を入力してください",
+    "requiredMessage": "ワークスペース名は必須です"
+  },
+  "delete": {
+    "title": "ワークスペース「{name}」を削除しますか？",
+    "description": "削除後、すべてのメンバーがこのワークスペースから削除されます。慎重に作業を進めてください。",
+    "batchRemoveTitle": "選択したレコードに関連付けられたメンバーを削除しますか？",
+    "batchRemoveDescription": "影響を受けるメンバー: {memberCount} 名、合計レコード: {recordCount} 件。",
+    "partialRemoveMessage": "{successCount} 名のメンバーを削除しました。失敗: {failedCount} 件 | {successCount} 名のメンバーを削除しました。失敗: {failedCount} 件"
+  }
+}

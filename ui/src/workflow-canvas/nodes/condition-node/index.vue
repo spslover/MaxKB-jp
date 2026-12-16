@@ -182,7 +182,7 @@ onBeforeUnmount(() => {
                   v-model="branch.condition"
                   :teleported="false"
                   size="small"
-                  class="w-15!"
+                  class="w-20!"
                   @visible-change="anchorGuard.setOverlayVisible(`${branch.id}:condition`, $event)"
                   @wheel="handleNodeWheel"
                 >

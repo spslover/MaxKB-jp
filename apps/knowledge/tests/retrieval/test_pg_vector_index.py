@@ -74,9 +74,13 @@ class PGVectorIndexTests(SimpleTestCase):
                 side_effect=[[], [{"dims": 2048}]],
             ),
             patch("knowledge.vector.pg_vector.update_execute") as update_execute,
+            patch("knowledge.vector.pg_vector.maxkb_logger") as logger,
         ):
             PGVector().ensure_knowledge_index(KNOWLEDGE_ID)
         update_execute.assert_not_called()
+        logger.warning.assert_called_once()
+        warning_args = logger.warning.call_args.args
+        self.assertIn("2048", " ".join(str(arg) for arg in warning_args))
 
     def test_ensure_knowledge_index_skips_when_no_embedding_exists(self):
         with (

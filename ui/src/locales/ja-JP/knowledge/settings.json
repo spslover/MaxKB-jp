@@ -1,0 +1,81 @@
+{
+  "baseSettings": {
+    "title": "基本設定",
+    "type": {
+      "label": "ナレッジベースの種類"
+    },
+    "otherSettings": "その他の設定",
+    "authentication": {
+      "description": "有効にすると、許可されたチャットユーザーのみがこのナレッジベースを検索できます。"
+    },
+    "fileCountLimit": {
+      "label": "アップロードごとの最大ファイル数"
+    },
+    "fileSizeLimit": {
+      "label": "アップロードされるドキュメントあたりの最大サイズ",
+      "description": "サービスのクラッシュを避けるために、サーバーの容量に応じてこの制限を設定します。"
+    },
+    "embeddingModel": {
+      "changeConfirm": "埋め込みモデルを変更するには、このナレッジベースに対して埋め込みを再生成する必要があります。保存を続けますか？"
+    }
+  },
+  "documentStrategy": {
+    "title": "処理",
+    "syncHint": "ナレッジベースの同期中に見つかった新しい URL は、この戦略を使用して処理されます。変更は次回の同期時に有効になります。",
+    "splitRules": "段落の分割",
+    "smart": {
+      "label": "スマート分割（推奨）",
+      "description": "どのルールを選択すればよいかわからない場合は、スマート分割を使用してください。"
+    },
+    "advanced": {
+      "label": "高度な分割",
+      "description": "ドキュメントの形式に合わせて、区切り文字、段落の長さ、クリーンアップルールを選択します。"
+    },
+    "delimiter": {
+      "label": "段落区切り文字",
+      "placeholder": "段落区切り文字を選択してください",
+      "description": "ドキュメントは、選択した順序で区切り文字を使用して再帰的に分割されます。設定された長さよりも長い段落は切り捨てられます。"
+    },
+    "splitPatterns": {
+      "space": "スペース",
+      "semicolon": "セミコロン",
+      "comma": "コンマ",
+      "period": "ピリオド",
+      "lineBreak": "改行",
+      "blankLine": "空白行"
+    },
+    "paragraphLength": "段落の長さ",
+    "childChunkLength": {
+      "label": "サブチャンクの長さ",
+      "description": "ベクトル検索では、これらの小さなチャンクが使用されます。チャンクが一致すると、段落全体が表示されます。"
+    },
+    "autoClean": {
+      "label": "自動クリーンアップ",
+      "description": "(余分な記号、スペース、空行、タブは削除してください)"
+    },
+    "imageProcessing": "画像処理",
+    "visualEnhancement": {
+      "label": "視覚的な強化",
+      "description": "ドキュメント内の画像を選択したモデルまたはツールに送信し、その出力を画像の説明として保存します。"
+    },
+    "enhancementMethod": {
+      "label": "強化方法",
+      "model": "モデルを使用する",
+      "tool": "ツールを使用する"
+    },
+    "visionModel": {
+      "placeholder": "ビジョンを選択してください",
+      "requiredMessage": "ビジョンモデルは必須です"
+    },
+    "enhancementTool": {
+      "label": "強化ツール",
+      "placeholder": "強化ツールを選択してください",
+      "requiredMessage": "強化ツールは必須です"
+    },
+    "indexEnhancement": "インデックスの強化",
+    "titleAsQuestion": {
+      "label": "段落のタイトルを質問としてインデックス化する",
+      "description": "各段落のタイトルを関連質問として自動的に追加します。"
+    }
+  }
+}

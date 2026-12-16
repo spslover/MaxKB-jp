@@ -1,24 +1,41 @@
 # coding=utf-8
 """工作流并发上限、超时配置与运行指标。"""
 
+import math
 import os
 import threading
 
+from common.utils.logger import maxkb_logger
+
 
 def _env_number(name: str, default: int) -> int:
-    try:
-        value = int(os.getenv(name, str(default)))
-        return value if value >= 0 else default
-    except (TypeError, ValueError):
+    raw = os.getenv(name)
+    if raw is None:
         return default
+    try:
+        value = int(raw)
+    except (TypeError, ValueError):
+        maxkb_logger.warning("Invalid value for %s: %r; using default %s", name, raw, default)
+        return default
+    if value < 0:
+        maxkb_logger.warning("Invalid negative value for %s: %r; using default %s", name, raw, default)
+        return default
+    return value
 
 
 def _env_seconds(name: str, default: float) -> float:
-    try:
-        value = float(os.getenv(name, str(default)))
-        return value if value >= 0 else float(default)
-    except (TypeError, ValueError):
+    raw = os.getenv(name)
+    if raw is None:
         return float(default)
+    try:
+        value = float(raw)
+    except (TypeError, ValueError):
+        maxkb_logger.warning("Invalid value for %s: %r; using default %s", name, raw, default)
+        return float(default)
+    if not math.isfinite(value) or value < 0:
+        maxkb_logger.warning("Invalid value for %s: %r; using default %s", name, raw, default)
+        return float(default)
+    return value
 
 
 def get_run_timeout_seconds() -> float:

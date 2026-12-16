@@ -1,0 +1,46 @@
+{
+  "title": "概要",
+  "resources": {
+    "title": "リソース",
+    "llm": "LLM",
+    "embedding": "埋め込み"
+  },
+  "quickCreate": {
+    "title": "クイック作成",
+    "applicationTitle": "エージェントの作成",
+    "applicationDescription": "手動でビルドするか、AI で生成するか、インポートします",
+    "knowledgeTitle": "ナレッジベースを作成",
+    "knowledgeDescription": "ローカルのドキュメント、Web サイト、その他のソースから作成",
+    "toolDescription": "スクリプト、ワークフロー、MCP、その他のツールを作成または接続する",
+    "modelDescription": "LLM や埋め込みモデルなどを設定する"
+  },
+  "monitoring": {
+    "title": "監視",
+    "activeUsers": "アクティブユーザー",
+    "newUsers": "新規ユーザー",
+    "conversations": "チャット",
+    "totalTokens": "総トークン数",
+    "satisfaction": "ユーザー満足度",
+    "approval": "同意",
+    "disapproval": "不同意"
+  },
+  "ranking": {
+    "title": "ランキング",
+    "detailTitle": "ランキング詳細",
+    "agentTokens": "トークン使用量 · 上位エージェント",
+    "agentConversations": "チャット数 · 上位エージェント",
+    "userTokens": "トークン使用量 · 上位ユーザー",
+    "conversationCount": "チャット: {count}",
+    "averageTokens": "平均 {count} トークン",
+    "averageRounds": "平均{count} ラウンド/ユーザー | 平均{count} ラウンド/ユーザー",
+    "rank": "順位",
+    "user": "ユーザー",
+    "applicationName": "エージェント名",
+    "tokenUsage": "トークン使用量",
+    "percentage": "シェア",
+    "roundsPerUser": "ユーザーごとのラウンド数",
+    "tokensPerRound": "平均トークン/ラウンド",
+    "userConversations": "チャット数 · 上位ユーザー",
+    "tokensPerChat": "平均トークン/チャット"
+  }
+}

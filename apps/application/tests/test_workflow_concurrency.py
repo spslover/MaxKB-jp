@@ -7,8 +7,9 @@ from unittest.mock import patch
 from django.test import SimpleTestCase
 
 from application.workflow import workflow_manage as workflow_manage_module
+from application.workflow import concurrency as concurrency_module
 from application.workflow.common import WorkflowType
-from application.workflow.concurrency import WorkflowConcurrencyLimiter
+from application.workflow.concurrency import WorkflowConcurrencyLimiter, _env_number, _env_seconds
 from application.workflow.status import Status
 from application.workflow.workflow_manage import CallBack, WorkflowManage
 from common.exception.app_exception import AppApiException
@@ -35,6 +36,28 @@ class DummyNode:
     def cancel(self):
         self.cancelled.set()
         self.status = Status.CANCELLED
+
+
+class ConcurrencyEnvironmentConfigTests(SimpleTestCase):
+    def test_invalid_environment_values_are_logged_and_fall_back_to_defaults(self):
+        with patch.object(concurrency_module, "maxkb_logger") as logger:
+            with patch.dict(os.environ, {"MAXKB_TEST_NUMBER": "abc", "MAXKB_TEST_SECONDS": "nan"}):
+                self.assertEqual(_env_number("MAXKB_TEST_NUMBER", 7), 7)
+                self.assertEqual(_env_seconds("MAXKB_TEST_SECONDS", 1.5), 1.5)
+            with patch.dict(os.environ, {"MAXKB_TEST_NUMBER": "-1", "MAXKB_TEST_SECONDS": "-0.5"}):
+                self.assertEqual(_env_number("MAXKB_TEST_NUMBER", 7), 7)
+                self.assertEqual(_env_seconds("MAXKB_TEST_SECONDS", 1.5), 1.5)
+            with patch.dict(os.environ, {"MAXKB_TEST_NUMBER": "4", "MAXKB_TEST_SECONDS": "2.5"}):
+                self.assertEqual(_env_number("MAXKB_TEST_NUMBER", 7), 4)
+                self.assertEqual(_env_seconds("MAXKB_TEST_SECONDS", 1.5), 2.5)
+        self.assertEqual(logger.warning.call_count, 4)
+
+    def test_unset_environment_values_use_defaults_without_warning(self):
+        with patch.object(concurrency_module, "maxkb_logger") as logger:
+            with patch.dict(os.environ, {}, clear=True):
+                self.assertEqual(_env_number("MAXKB_TEST_UNSET_NUMBER", 7), 7)
+                self.assertEqual(_env_seconds("MAXKB_TEST_UNSET_SECONDS", 1.5), 1.5)
+        logger.warning.assert_not_called()
 
 
 class WorkflowConcurrencyLimiterTests(SimpleTestCase):
@@ -68,6 +91,16 @@ class WorkflowConcurrencyLimiterTests(SimpleTestCase):
         snapshot = limiter.snapshot()
         self.assertEqual(snapshot["run_timeouts"], 1)
         self.assertEqual(snapshot["node_timeouts"], 1)
+
+
+class RaisingNode(DummyNode):
+    def run(self):
+        raise RuntimeError("node boom")
+
+
+class CancelFailingNode(DummyNode):
+    def cancel(self):
+        raise RuntimeError("cancel boom")
 
 
 class WorkflowManageResourceLimitTests(SimpleTestCase):
@@ -165,3 +198,67 @@ class WorkflowManageResourceLimitTests(SimpleTestCase):
         self.assertIn("node execution timed out", str(completed[0].message))
         self.assertEqual(limiter.snapshot()["active_runs"], 0)
         self.assertEqual(limiter.snapshot()["node_timeouts"], 1)
+
+    def test_unhandled_node_exception_releases_lease_and_reports_error(self):
+        limiter = WorkflowConcurrencyLimiter(max_global=4, max_per_workspace=4)
+        done = threading.Event()
+        completed = []
+        node = RaisingNode()
+        manage = self.make_manage(node, limiter, on_complete=lambda wm, err: (completed.append(err), done.set()))
+        with (
+            patch.dict(
+                os.environ, {"MAXKB_WORKFLOW_RUN_TIMEOUT_SECONDS": "0", "MAXKB_WORKFLOW_NODE_TIMEOUT_SECONDS": "0"}
+            ),
+            patch.object(workflow_manage_module, "get_limiter", return_value=limiter),
+            patch.object(workflow_manage_module, "maxkb_logger"),
+        ):
+            manage.run()
+            self.assertTrue(done.wait(2))
+
+        self.assertEqual(len(completed), 1)
+        self.assertIsInstance(completed[0], RuntimeError)
+        self.assertEqual(limiter.snapshot()["active_runs"], 0)
+        deadline = time.time() + 1
+        while limiter.snapshot()["active_node_threads"] and time.time() < deadline:
+            time.sleep(0.01)
+        self.assertEqual(limiter.snapshot()["active_node_threads"], 0)
+
+    def test_run_start_failure_releases_lease_and_reports_error(self):
+        limiter = WorkflowConcurrencyLimiter(max_global=4, max_per_workspace=4)
+        completed = []
+        node = DummyNode(finish=False)
+        manage = self.make_manage(node, limiter, on_complete=lambda wm, err: completed.append(err))
+        with (
+            patch.object(workflow_manage_module, "get_limiter", return_value=limiter),
+            patch.object(manage, "_run_async", side_effect=RuntimeError("start failed")),
+            patch.object(workflow_manage_module, "maxkb_logger"),
+        ):
+            manage.run()
+
+        self.assertEqual(len(completed), 1)
+        self.assertIsInstance(completed[0], RuntimeError)
+        self.assertTrue(manage.done)
+        self.assertEqual(limiter.snapshot()["active_runs"], 0)
+
+    def test_node_timeout_cancel_failure_is_logged_and_lease_released(self):
+        limiter = WorkflowConcurrencyLimiter(max_global=4, max_per_workspace=4)
+        done = threading.Event()
+        completed = []
+        node = CancelFailingNode(sleep_time=1.0, finish=False)
+        manage = self.make_manage(node, limiter, on_complete=lambda wm, err: (completed.append(err), done.set()))
+        with (
+            patch.dict(
+                os.environ, {"MAXKB_WORKFLOW_RUN_TIMEOUT_SECONDS": "0", "MAXKB_WORKFLOW_NODE_TIMEOUT_SECONDS": "0.05"}
+            ),
+            patch.object(workflow_manage_module, "get_limiter", return_value=limiter),
+            patch.object(workflow_manage_module, "maxkb_logger") as logger,
+        ):
+            manage.run()
+            self.assertTrue(done.wait(2))
+
+        self.assertEqual(len(completed), 1)
+        self.assertEqual(limiter.snapshot()["active_runs"], 0)
+        warning_texts = [" ".join(str(arg) for arg in call.args) for call in logger.warning.call_args_list]
+        self.assertTrue(
+            any("Failed to cancel timed out workflow node" in text for text in warning_texts), warning_texts
+        )

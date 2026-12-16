@@ -1,0 +1,13 @@
+{
+  "title": "操作ログ",
+  "menu": "操作メニュー",
+  "operationDetails": "操作内容",
+  "operator": "操作者",
+  "operationTime": "操作日時",
+  "apiDetails": "API の詳細",
+  "cleanStrategy": {
+    "title": "クリーンアップポリシー",
+    "recordsPrefix": "チャット記録を削除する日数:",
+    "recordsSuffix": "日 | 日"
+  }
+}

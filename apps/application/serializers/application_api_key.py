@@ -94,6 +94,8 @@ class ApplicationKeySerializer(serializers.Serializer):
             application_api_key = (
                 QuerySet(ApplicationApiKey).filter(id=api_key_id, application_id=application_id).first()
             )
+            if application_api_key is None:
+                raise AppApiException(500, _("APIKey does not exist"))
             del_application_api_key(application_api_key.secret_key)
             application_api_key.delete()
 

@@ -1,0 +1,93 @@
+{
+  "settings": {
+    "model": "モデル設定",
+    "advanced": "詳細設定",
+    "unsavedMessage": "設定に未保存の変更があります。デバッグ時に適用するには、変更を保存してください。"
+  },
+  "prompt": {
+    "systemPlaceholder": "システムプロンプト。次のシステム変数を参照できます。{data} にはナレッジベースから取得した段落が含まれます。{question} はユーザーの質問です。{memory} には、長期メモリが有効になった後のユーザーメモリが含まれます。",
+    "userPlaceholder": "ユーザープロンプト。次のシステム変数を参照できます。{data} にはナレッジベースから取得した段落が含まれます。{question} はユーザーの質問です。",
+    "userDefaultValue": "既知の情報: {data}\nユーザーの質問: {question}\n回答要件:\n- ユーザーの質問に日本語で回答してください",
+    "references": "ナレッジベースの参照あり",
+    "noReferences": "ナレッジベースの参照なし"
+  },
+  "knowledgeSetting": {
+    "empty": "関連するナレッジベースがここに表示されます",
+    "noReferences": {
+      "label": "ナレッジベースの段落が参照されない場合",
+      "askAI": "AI に質問を続ける",
+      "designatedAnswer": "指定された回答",
+      "defaultValue": "こんにちは、XXX アシスタントです。ナレッジベースには XXX 製品に関する情報のみが含まれています。質問を言い換えてください。",
+      "requiredMessage": "回答は必須です"
+    },
+    "problemOptimization": {
+      "label": "質問の最適化",
+      "defaultValue": "（ ）内のテキストはユーザーの質問です。会話の文脈からユーザーの意図した質問（{question}）を推測し、{dataTags} タグで囲んだ 1 つの完全な質問を出力してください。"
+    }
+  },
+  "skills": {
+    "label": "スキル",
+    "outputExecution": "実行プロセスを表示"
+  },
+  "prologue": {
+    "label": "プロローグ",
+    "defaultValue": "こんにちは、XXX アシスタントです。XXX の使用方法について質問できます。\n- XXX の主な機能は何ですか？\n- XXX の料金はいくらですか？\n- 担当者と話したいです"
+  },
+  "longTermMemory": {
+    "label": "長期メモリ",
+    "title": "長期メモリ設定",
+    "description": "有効にすると、その時点以降の新しい会話が記録され、定期的に要約されてメモリに保存されます。システムプロンプトで {memory} 変数を使用して参照できます。これを無効にすると、チャットユーザーの長期メモリが削除されます。再度有効にすると、その時点から会話の収集が再び開始されます。",
+    "model": {
+      "placeholder": "長期メモリモデルを選択してください",
+      "requiredMessage": "長期メモリモデルは必須です"
+    },
+    "trigger": {
+      "label": "トリガー方式",
+      "requiredMessage": "トリガー方式は必須です",
+      "rounds": "ラウンド数によるトリガー",
+      "roundsDescription": "N ラウンドが経過すると、その N ラウンド分の会話を自動的に要約してメモリを生成します。",
+      "scheduled": "スケジュールによるトリガー",
+      "scheduledDescription": "指定したスケジュールの時刻になると、その期間内のすべての会話を自動的に要約してメモリを生成します。"
+    },
+    "rounds": {
+      "label": "トリガー間隔",
+      "invalidMessage": "5 ～ 100 の整数でラウンド数を入力してください"
+    },
+    "period": {
+      "label": "トリガースケジュール",
+      "placeholder": "トリガースケジュールを選択してください",
+      "requiredMessage": "トリガースケジュールは必須です"
+    }
+  },
+  "fileUpload": {
+    "label": "ファイルのアップロード",
+    "title": "ファイルアップロード設定",
+    "description": "有効にすると、チャットページにファイルアップロードボタンが表示されます。",
+    "method": {
+      "label": "アップロード方法",
+      "local": "ローカルアップロード",
+      "url": "URL アップロード",
+      "requiredMessage": "アップロード方法を 1 つ以上選択してください"
+    },
+    "maxFiles": "アップロードごとの最大ファイル数",
+    "fileSize": "ファイルあたりの最大サイズ",
+    "allowedTypes": "許可するファイルの種類"
+  },
+  "speechInput": {
+    "label": "音声入力",
+    "autoSend": "自動送信",
+    "model": {
+      "placeholder": "音声認識モデルを選択してください",
+      "requiredMessage": "音声認識モデルは必須です"
+    }
+  },
+  "speechPlayback": {
+    "label": "音声再生",
+    "autoPlay": "自動再生",
+    "browser": "ブラウザ再生（無料）",
+    "model": {
+      "placeholder": "テキスト読み上げモデルを選択してください",
+      "requiredMessage": "テキスト読み上げモデルは必須です"
+    }
+  }
+}

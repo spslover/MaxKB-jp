@@ -163,7 +163,7 @@ onMounted(() => {
               v-model="formData.search_condition_type"
               :teleported="false"
               size="small"
-              class="w-18!"
+              class="w-20!"
               @visible-change="anchorGuard.setOverlayVisible('condition-type', $event)"
               @wheel="handleNodeWheel"
             >

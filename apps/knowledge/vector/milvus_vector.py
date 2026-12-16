@@ -9,6 +9,7 @@
        连接通过 MILVUS_URI + MILVUS_TOKEN（Authorization: Bearer {token}）。
 """
 
+import json
 from collections import defaultdict
 from functools import partial
 from typing import Dict, List
@@ -358,6 +359,40 @@ class MilvusVector(BaseVectorStore):
     # ------------------------------------------------------------------ #
     # 更新（PG 元数据 + Milvus 镜像同步）
     # ------------------------------------------------------------------ #
+    def _list_ids(self, knowledge_id: str, batch_size: int = 1000) -> List[str]:
+        """列出 collection 内全部主键 id，用于一致性审计发现 Milvus 孤儿向量。"""
+        if batch_size <= 0:
+            raise ValueError("batch_size must be positive")
+        if not self._has_collection(knowledge_id, raise_on_error=True):
+            return []
+        ids = set()
+        offset = 0
+        collection_name = self._collection_name(knowledge_id)
+        while True:
+            data = self._post_required(
+                _PATH_QUERY,
+                {
+                    "collectionName": collection_name,
+                    "filter": 'id != ""',
+                    "outputFields": ["id"],
+                    "limit": batch_size,
+                    "offset": offset,
+                    "consistencyLevel": "Strong",
+                },
+            )
+            records = data.get("data")
+            if not isinstance(records, list):
+                raise AppApiException(500, "Invalid Milvus query response: expected a record list")
+            for record in records:
+                record_id = record.get("id") if isinstance(record, dict) else None
+                if record_id is None or str(record_id) == "":
+                    raise AppApiException(500, "Invalid Milvus query response: missing record id")
+                ids.add(str(record_id))
+            if len(records) < batch_size:
+                break
+            offset += len(records)
+        return sorted(ids)
+
     def _query_records(self, knowledge_id: str, ids: List[str], output_fields: List[str]) -> List[Dict]:
         """按 id 从 Milvus 取记录（含向量），用于更新时回取向量。"""
         if not ids or not self._has_collection(knowledge_id, raise_on_error=True):
@@ -480,8 +515,7 @@ class MilvusVector(BaseVectorStore):
     # ------------------------------------------------------------------ #
     @staticmethod
     def _str_list(items) -> str:
-        safe = [str(i).replace('"', "") for i in items]
-        return '["' + '","'.join(safe) + '"]'
+        return json.dumps([str(item) for item in items], ensure_ascii=False)
 
     def _build_search_expr(self, is_active, document_id_list, exclude_document_id_list, exclude_paragraph_list) -> str:
         parts = [f"is_active == {'true' if is_active else 'false'}"]

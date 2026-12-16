@@ -1,0 +1,216 @@
+{
+  "types": {
+    "textInput": "テキスト入力",
+    "textareaInput": "複数行のテキスト入力",
+    "jsonInput": "JSON 入力",
+    "passwordInput": "パスワード入力",
+    "singleSelect": "単一選択",
+    "multiSelect": "複数選択",
+    "radioCard": "ラジオカード",
+    "radioRow": "インラインラジオカード",
+    "multiRow": "インライン複数選択カード",
+    "slider": "スライダー",
+    "switchInput": "スイッチ",
+    "datePicker": "日付",
+    "uploadInput": "ファイルのアップロード",
+    "model": "モデル",
+    "knowledge": "ナレッジベース",
+    "treeSelect": "ツリー選択"
+  },
+  "tabs": {
+    "visibility": "表示条件の設定",
+    "label": "タブ"
+  },
+  "fields": {
+    "parameter": {
+      "label": "パラメータ",
+      "placeholder": "パラメータを入力してください",
+      "selectPlaceholder": "パラメータを選択してください",
+      "requiredMessage": "パラメータは必須です",
+      "selectRequiredMessage": "パラメータは必須です"
+    },
+    "displayName": {
+      "label": "名前",
+      "placeholder": "名前を入力してください",
+      "requiredMessage": "表示名は必須です"
+    },
+    "tooltip": {
+      "label": "パラメータの説明",
+      "placeholder": "パラメータの説明を入力してください"
+    },
+    "required": {
+      "label": "必須",
+      "columnLabel": "必須"
+    },
+    "inputType": {
+      "label": "タイプ",
+      "placeholder": "タイプを選択してください",
+      "requiredMessage": "タイプは必須です"
+    },
+    "defaultValue": {
+      "label": "デフォルト",
+      "placeholder": "デフォルトを入力してください",
+      "requiredMessage": "デフォルト値は必須です",
+      "selectRequiredMessage": "デフォルト値は必須です",
+      "datePlaceholder": "日付を選択してください"
+    },
+    "optionLabel": {
+      "label": "ラベル",
+      "placeholder": "ラベルを入力してください",
+      "requiredMessage": "ラベルは必須です",
+      "treePlaceholder": "オプションラベルを入力してください"
+    },
+    "optionValue": {
+      "label": "オプションの値",
+      "placeholder": "オプション値を入力してください",
+      "requiredMessage": "オプションの値は必須です"
+    },
+    "minLength": {
+      "requiredMessage": "最小文字数は必須です"
+    },
+    "maxLength": {
+      "requiredMessage": "最大文字数は必須です"
+    },
+    "min": {
+      "requiredMessage": "最小値は必須です"
+    },
+    "max": {
+      "requiredMessage": "最大値は必須です"
+    },
+    "step": {
+      "label": "ステップ",
+      "requiredMessage": "ステップ値は必須です",
+      "invalidMessage": "ステップ値に 0 は指定できません"
+    },
+    "dateType": {
+      "label": "日付型",
+      "placeholder": "日付の種類を選択してください"
+    },
+    "format": {
+      "label": "形式",
+      "placeholder": "形式を選択してください"
+    },
+    "reference": {
+      "selectRequiredMessage": "変数参照は必須です",
+      "invalidMessage": "変数参照形式が無効です",
+      "notFoundMessage": "変数参照が見つかりません"
+    },
+    "model": {
+      "requiredMessage": "モデルは必須です"
+    },
+    "knowledge": {
+      "requiredMessage": "ナレッジベースは必須です",
+      "placeholder": "ナレッジベースを選択してください"
+    },
+    "availableKnowledge": {
+      "requiredMessage": "利用可能なナレッジベースは必須です",
+      "label": "利用可能なナレッジベース",
+      "placeholder": "利用可能なナレッジベースを選択してください"
+    },
+    "variable": {
+      "requiredMessage": "変数は必須です",
+      "placeholder": "変数を選択してください"
+    },
+    "comparisonValue": {
+      "placeholder": "比較値を入力してください",
+      "selectPlaceholder": "比較値を選択してください",
+      "requiredMessage": "比較値は必須です",
+      "selectRequiredMessage": "比較値は必須です"
+    },
+    "fileTypes": {
+      "requiredMessage": "ファイルの種類は必須です",
+      "label": "ファイルの種類"
+    },
+    "options": {
+      "requiredMessage": "少なくとも 1 つのオプションが必要です",
+      "label": "オプション"
+    },
+    "defaultKnowledge": {
+      "label": "デフォルトのナレッジベース"
+    },
+    "availableModels": {
+      "label": "利用可能なモデル"
+    },
+    "defaultModel": {
+      "label": "デフォルトモデル"
+    },
+    "fileCount": {
+      "label": "アップロードごとの最大ファイル数"
+    },
+    "fileSize": {
+      "label": "ファイルあたりの最大サイズ (MB)"
+    },
+    "assignment": {
+      "label": "割り当て方法"
+    },
+    "showInput": {
+      "label": "入力を表示"
+    }
+  },
+  "options": {
+    "showDefault": "デフォルトを表示",
+    "unselected": "未選択",
+    "multiple": "複数選択を許可",
+    "year": "年",
+    "month": "月",
+    "date": "日付",
+    "datetime": "日時",
+    "all": "すべて",
+    "any": "いずれか"
+  },
+  "labels": {
+    "textLength": "テキストの長さ",
+    "range": "値の範囲",
+    "allDocuments": "すべてのドキュメント"
+  },
+  "messages": {
+    "completeOption": "少なくとも 1 つの完全な入力が必要です",
+    "parentNotFound": "親ノードが見つかりません",
+    "emptyOption": "完全なラベルとオプション値のペアが必要です"
+  },
+  "tree": {
+    "addRoot": "ルートオプションを追加",
+    "addChild": "子オプションを追加",
+    "delete": {
+      "title": "オプション「{name}」を削除しますか？"
+    }
+  },
+  "visibility": {
+    "show": "表示条件",
+    "hide": "非表示条件",
+    "match": "{condition}の条件に一致"
+  },
+  "help": {
+    "jsonFormat": "変数値は有効な JSON である必要があります",
+    "referenceOptions": "変数値は次の形式に一致する必要があります:\n[\n  {'{'}\n    \"label\": \"xx\",\n    \"value\": \"xx\",\n    \"default\": false\n  {'}'}\n]\nlabel: 必須のラベル\nvalue: 必須の値\ndefault: デフォルトの選択肢かどうか"
+  },
+  "upload": {
+    "segmentation": "ファイルをアップロードする前に段落区切り文字を標準化します。",
+    "duplicateName": "ファイル名はすでに存在します",
+    "sizeLimit": "ファイルサイズは {size} MB を超えることはできません",
+    "countLimit": "最大 {count} 件のファイルをアップロードできます | 最大 {count} 件のファイルをアップロードできます"
+  },
+  "operators": {
+    "is_null": "空である",
+    "is_not_null": "空ではない",
+    "contain": "含む",
+    "not_contain": "含まない",
+    "eq": "等しい",
+    "not_eq": "等しくない",
+    "ge": "以上",
+    "gt": "より大きい",
+    "le": "以下",
+    "lt": "未満",
+    "len_eq": "長さが等しい",
+    "len_ge": "長さが以上",
+    "len_gt": "長さがより大きい",
+    "len_le": "長さが以下",
+    "len_lt": "長さが未満",
+    "is_true": "真である",
+    "is_not_true": "真ではない",
+    "start_with": "で始まる",
+    "end_with": "で終わる",
+    "regex": "正規表現に一致する",
+    "wildcard": "ワイルドカードに一致する"
+  }
+}

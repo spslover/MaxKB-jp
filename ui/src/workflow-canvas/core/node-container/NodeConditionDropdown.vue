@@ -46,7 +46,7 @@ const condition = computed({
         <h6>{{ t('workflow.node.executionCondition.title') }}</h6>
         <div class="mt-2 flex-align-center gap-2">
           <span>{{ t('workflow.node.executionCondition.prefix') }}</span>
-          <el-select v-model="condition" size="small" class="w-15! shrink-0">
+          <el-select v-model="condition" size="small" class="w-20! shrink-0">
             <el-option :label="t('workflow.condition.match.all')" value="AND" />
             <el-option :label="t('workflow.condition.match.any')" value="OR" />
           </el-select>

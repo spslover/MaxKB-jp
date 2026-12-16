@@ -1,0 +1,114 @@
+{
+  "title": "モデル",
+  "categories": {
+    "all": "すべてのモデル",
+    "shared": "共有モデル",
+    "public": "公開モデル",
+    "private": "プライベートモデル"
+  },
+  "select": {
+    "placeholder": "モデルを選択してください"
+  },
+  "ai": {
+    "label": "AI モデル",
+    "placeholder": "AI モデルを選択してください",
+    "requiredMessage": "AI モデルは必須です"
+  },
+  "provider": {
+    "label": "プロバイダー",
+    "placeholder": "プロバイダーを選択してください",
+    "local": "ローカルモデル",
+    "qianfan": "Qianfan",
+    "zhipu": "Zhipu AI",
+    "iflytek": "iFlytek Spark",
+    "volcengine": "Volcengine",
+    "tencentHunyuan": "Tencent Hunyuan",
+    "tencentCloud": "Tencent Cloud",
+    "aliyunBailian": "Alibaba Cloud Bailian"
+  },
+  "fields": {
+    "name": {
+      "label": "モデル名",
+      "placeholder": "ベースモデルの名前を入力してください",
+      "requiredMessage": "モデル名は必須です",
+      "description": "MaxKB で使用するカスタムモデル名"
+    },
+    "type": {
+      "label": "モデルタイプ",
+      "placeholder": "モデルタイプを選択してください",
+      "requiredMessage": "モデルタイプは必須です"
+    },
+    "baseModel": {
+      "label": "ベースモデル",
+      "placeholder": "「モデルを取得」をクリックして一覧を読み込むか、モデル名を入力して Enter キーを押してください",
+      "requiredMessage": "ベースモデルは必須です",
+      "description": "一覧にないモデルは、モデル名を入力して Enter キーを押すと追加できます"
+    }
+  },
+  "types": {
+    "llm": {
+      "label": "LLM",
+      "description": "LLM: エージェントでの AI 会話に使用する推論モデル。"
+    },
+    "embedding": {
+      "label": "埋め込み",
+      "description": "埋め込み: ナレッジベース内のドキュメントをベクトルに変換します。"
+    },
+    "reranker": {
+      "label": "リランキング",
+      "description": "リランキング: 高度なエージェントで複数の経路から取得した候補段落を並べ替えます。"
+    },
+    "stt": {
+      "label": "音声認識",
+      "description": "音声認識: エージェントで音声認識が有効になっている場合、音声をテキストに変換します。"
+    },
+    "tts": {
+      "label": "テキスト読み上げ",
+      "description": "テキスト読み上げ: エージェントで音声再生が有効になっている場合、テキストを音声に変換します。"
+    },
+    "image": {
+      "label": "ビジョン",
+      "description": "ビジョン: 高度なエージェントで画像を理解するためのモデルです。"
+    },
+    "tti": {
+      "label": "テキストから画像",
+      "description": "テキストから画像: 高度なエージェントで画像を生成するためのビジョンモデル。"
+    },
+    "itv": {
+      "label": "画像から動画",
+      "description": "画像から動画: 高度なエージェントで画像から動画を生成します。"
+    },
+    "ttv": {
+      "label": "テキストから動画",
+      "description": "テキストから動画: 高度なエージェントでテキストから動画を生成します。"
+    }
+  },
+  "actions": {
+    "add": "モデルを追加",
+    "parameters": "モデルパラメータ",
+    "cancelDownload": "ダウンロードをキャンセル",
+    "fetchModels": "モデルを取得"
+  },
+  "states": {
+    "unavailable": "利用不可",
+    "downloading": "ダウンロード中"
+  },
+  "messages": {
+    "missingOllama": "Ollama にモデル {name} が存在しません",
+    "downloadFailed": "ベースモデル {name} のダウンロードに失敗しました",
+    "baseModelsFallback": "公式のモデル一覧を取得できませんでした。内蔵の一般的なモデルを表示しています。"
+  },
+  "delete": {
+    "title": "モデル「{name}」を削除しますか？",
+    "description": "このモデルは {count} 件のリソースで使用されています。削除すると利用できなくなります。慎重に進めてください。 | このモデルは {count} 件のリソースで使用されています。削除すると利用できなくなります。慎重に進めてください。"
+  },
+  "parameters": {
+    "title": "モデルパラメータ",
+    "duplicateField": "パラメータ「{name}」はすでに存在します",
+    "duplicateLabel": "表示名「{name}」はすでに存在します"
+  },
+  "create": {
+    "selectProvider": "プロバイダーを選択",
+    "advancedSettings": "詳細設定"
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "layout": {
+    "noResults": "結果はありません",
+    "zoomOut": "ズームアウト",
+    "zoomIn": "ズームイン",
+    "fitView": "全体表示",
+    "collapseAll": "すべてのノードを折りたたむ",
+    "expandAll": "すべてのノードを展開",
+    "autoLayout": "自動レイアウト",
+    "layoutFailedMessage": "自動レイアウトに失敗しました。もう一度試してください",
+    "addComponent": "コンポーネントの追加",
+    "addNodeHint": "クリックしてノードを追加します",
+    "connectNodesHint": "ドラッグしてノードを接続します",
+    "saveTime": "保存日時",
+    "autoSave": "自動保存",
+    "aiGenerate": "AI 生成",
+    "saveFailed": "保存に失敗しました",
+    "canvasNotLoaded": "ワークフローキャンバスが読み込まれていません",
+    "unsavedExitMessage": "このワークフローには保存されていない変更があります。終了する前に保存しますか？",
+    "exitDirectly": "保存せずに終了",
+    "saveAndExit": "保存して終了",
+    "overwriteMessage": "{name} で現在のワークフローを上書きしますか？",
+    "applySuccess": "適用しました",
+    "exportFailedMessage": "ワークフローのエクスポートに失敗しました",
+    "importFormatMessage": "{format} 形式のワークフローファイルを選択してください",
+    "importWorkflow": "ワークフローをインポート",
+    "exportWorkflow": "ワークフローをエクスポート",
+    "paste": {
+      "invalidJson": "有効な JSON ではありません",
+      "objectRequired": "データはオブジェクトである必要があります",
+      "nodesRequired": "データに nodes フィールドがありません",
+      "edgesRequired": "データに edges フィールドがありません",
+      "nodesArrayRequired": "nodes は配列である必要があります",
+      "nodeObjectRequired": "nodes[{index}] はオブジェクトである必要があります",
+      "nodeIdRequired": "nodes[{index}] に id がありません"
+    },
+    "streamingUnavailableMessage": "現在のリソーススコープではストリーミング完了をサポートしていません: {scope}"
+  },
+  "menu": {
+    "basicComponents": "基本",
+    "aiCapabilities": "AI の機能",
+    "businessLogic": "ビジネスロジック",
+    "dataProcessing": "データ処理"
+  },
+  "defaultModel": {
+    "label": "デフォルトモデル",
+    "unconfigured": "デフォルトモデルが設定されていません",
+    "requiredMessage": "デフォルトモデルは必須です",
+    "selectRequiredMessage": "デフォルトモデル設定の {label} は必須です",
+    "sttRequiredMessage": "デフォルトモデル設定の音声認識モデルは必須です",
+    "ttsRequiredMessage": "デフォルトモデル設定のテキスト読み上げモデルは必須です",
+    "settingsTitle": "デフォルトモデル設定",
+    "description": "デフォルトモデルを使用するノードは、以下の設定を使用します。",
+    "applyToAll": "すべてのノードに適用",
+    "applyDescription": "これにより、すべてのノードのモデルソースがデフォルトモデルに変更され、現在のカスタム/変数参照ソースが置き換えられます。慎重に進めてください。",
+    "apply": "適用",
+    "applySuccess": "適用しました！",
+    "unsavedMessage": "デフォルトモデル設定に未保存の変更があります。保存しますか？",
+    "closeDirectly": "保存せずに閉じる"
+  },
+  "publishHistory": {
+    "title": "公開履歴",
+    "latest": "最新リリース",
+    "publishedOn": "が公開:",
+    "restore": "このバージョンを復元する",
+    "descriptionLabel": "リリースノート",
+    "emptyDescription": "リリースノートはありません",
+    "publishTitle": "コンテンツを公開",
+    "titleLengthMessage": "タイトルは{max}文字を超えてはなりません",
+    "descriptionLengthMessage": "リリースノートは {max} 文字以内で入力してください"
+  }
+}

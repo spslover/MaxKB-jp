@@ -70,7 +70,7 @@ onBeforeUnmount(() => anchorGuard.reset())
             v-model="formData.condition"
             :teleported="false"
             size="small"
-            class="w-15!"
+            class="w-20!"
             @visible-change="anchorGuard.setOverlayVisible('condition', $event)"
             @wheel="handleNodeWheel"
           >

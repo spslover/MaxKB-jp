@@ -1,0 +1,44 @@
+{
+  "chatUserTitle": "チャットユーザーの認可",
+  "byGroup": "ユーザーグループ別",
+  "byUser": "ユーザー別",
+  "autoAuthorization": "自動認可",
+  "authorized": "認可済み",
+  "authorize": "認可する",
+  "resource": {
+    "title": "リソースの認可",
+    "permissionTitle": "リソース権限設定",
+    "scope": {
+      "label": "リソーススコープ",
+      "current": "現在のリソースのみ",
+      "includeChildren": "すべてのサブリソースを含める"
+    }
+  },
+  "permission": {
+    "label": "権限",
+    "operationLabel": "操作権限",
+    "configure": "権限を設定",
+    "notAuthorized": {
+      "label": "アクセス不可"
+    },
+    "view": {
+      "label": "表示",
+      "description": "このリソースの表示と使用のみが可能です"
+    },
+    "manage": {
+      "label": "管理",
+      "description": "このリソースの編集と削除が可能です"
+    },
+    "role": {
+      "label": "ユーザーのロール別",
+      "description": "ユーザーのロール権限に基づいてこのリソースへのアクセスを許可します。"
+    }
+  },
+  "workspace": {
+    "title": "ワークスペースを認可する",
+    "description": "承認されたワークスペースはこのリソースを使用できます。",
+    "select": "ワークスペースの選択",
+    "whiteList": "ホワイトリスト",
+    "blackList": "ブラックリスト"
+  }
+}

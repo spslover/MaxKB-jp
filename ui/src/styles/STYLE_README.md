@@ -123,6 +123,15 @@ Tailwind 在 `tailwind.css` 中显式重写了项目字号及对应行高：
 
 普通正文直接继承 `body` 的 `14px / 22px`，不需要重复添加 `text-base`。仅在元素需要明确覆盖继承字号或行高时使用以上工具类；如设计稿对行高另有明确要求，再使用 `leading-*` 单独覆盖。
 
+### 日语环境排版
+
+当 `html.lang` 为 `ja` 或 `ja-JP` 时，`variables.scss` 与 `app.scss` 的 `:root:lang(ja)`／`html[lang^='ja']` 规则会启用日语排版：
+
+- 字体栈优先系统日文字体：`Noto Sans JP`、`Noto Sans CJK JP`、`Hiragino Sans`、`Hiragino Kaku Gothic ProN`、`Yu Gothic UI`、`Yu Gothic`、`Meiryo`、`BIZ UDPGothic`，避免共享汉字回退到中文字体字形；`--el-font-family` 同步继承该字体栈。
+- 正文行高从 22px 提升到 23px，Element Plus 表单标签、下拉菜单、消息提示、表格单元格和气泡使用 1.55 行高与 `overflow-wrap: anywhere`，防止长日文文案被截断。
+- 输入框、按钮、表格和菜单统一继承日文字体并启用 `line-break: strict`；非图标/链接按钮允许换行，长按钮文案不会被裁切。
+- 其他语言环境保持原有字体、字号、行高与组件高度，不受日语规则影响。
+
 ## 标题层级
 
 标题样式在 `app.scss` 定义。按内容层级使用 `h1` 至 `h6`，不重复设置字号、行高和字重：

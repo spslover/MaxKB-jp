@@ -25,12 +25,20 @@ import uuid_utils.compat as uuid
 from application.workflow.common import new_instance, WorkflowType
 from application.workflow.visibility_compat import normalize_workflow_visibility
 from application.long_term_memory import schedule_extract_long_term_memory
-from application.models.application import Application, ApplicationFolder, ApplicationTypeChoices, ApplicationVersion
+from application.models.application import (
+    Application,
+    ApplicationFolder,
+    ApplicationKnowledgeMapping,
+    ApplicationTypeChoices,
+    ApplicationVersion,
+)
 from application.models.application_access_token import ApplicationAccessToken
+from application.models.application_api_key import ApplicationApiKey
 from application.serializers.common import update_resource_mapping_by_application
 from common import result
 from folders.serializers.resource_move import validate_edit_folder, validate_move_folder
 from common.cache_data.application_access_token_cache import del_application_access_token
+from common.cache_data.application_api_key_cache import del_application_api_key
 from common.database_model_manage.database_model_manage import DatabaseModelManage
 from common.db.search import native_page_search, native_search
 from common.utils.workflow_reference import get_authorized_tool_ids
@@ -1284,6 +1292,13 @@ class ApplicationOperateSerializer(serializers.Serializer):
         if with_valid:
             self.is_valid()
         application_id = self.data.get("application_id")
+        api_key_secret_keys = list(
+            QuerySet(ApplicationApiKey).filter(application_id=application_id).values_list("secret_key", flat=True)
+        )
+        for secret_key in api_key_secret_keys:
+            del_application_api_key(secret_key)
+        QuerySet(ApplicationKnowledgeMapping).filter(application_id=application_id).delete()
+        QuerySet(File).filter(source_type=FileSourceType.APPLICATION, source_id=str(application_id)).delete()
         QuerySet(ApplicationVersion).filter(application_id=application_id).delete()
         QuerySet(ResourceMapping).filter(Q(target_id=application_id) | Q(source_id=application_id)).delete()
         QuerySet(WorkspaceUserResourcePermission).filter(target=application_id).delete()

@@ -74,7 +74,13 @@ class PGVector(BaseVectorStore):
                 return
             dims = int(dims)
             # 超过2000维度不创建索引，pgvector hnsw索引不支持超过2000维度
-            if 0 < dims < 2000:
+            if dims >= 2000:
+                maxkb_logger.warning(
+                    "Skipping HNSW index creation for knowledge ID %s: embedding dimension %s exceeds 2000",
+                    knowledge_id,
+                    dims,
+                )
+            elif 0 < dims < 2000:
                 create_sql = psycopg_sql.SQL(
                     "CREATE INDEX {} ON embedding USING hnsw ((embedding::vector({})) vector_cosine_ops) "
                     "WHERE knowledge_id = {}::uuid"

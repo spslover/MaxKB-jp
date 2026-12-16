@@ -1,0 +1,36 @@
+{
+  "toolStart": {
+    "outputLabel": "パラメータ出力"
+  },
+  "mcp": {
+    "label": "MCP 呼び出し",
+    "description": "MCP サーバー上のツールを呼び出す",
+    "serverConfig": {
+      "label": "MCP サーバー設定",
+      "requiredMessage": "MCP サーバー設定は必須です"
+    },
+    "reference": {
+      "requiredMessage": "参照されたMCPツールが必要です"
+    },
+    "tools": {
+      "loadSuccess": "ツールを取得しました",
+      "loadFailed": "ツールの取得に失敗しました。MCP サーバー設定を確認してください。"
+    },
+    "parameters": {
+      "label": "ツールパラメータ"
+    },
+    "variables": {
+      "title": "変数を設定"
+    }
+  },
+  "customTool": {
+    "label": "カスタムツール",
+    "description": "カスタムスクリプトでデータを処理する"
+  },
+  "tool": {
+    "label": "ツールノード"
+  },
+  "toolWorkflow": {
+    "label": "ワークフローツール"
+  }
+}

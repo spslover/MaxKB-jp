@@ -112,58 +112,43 @@ class _SharedRunIndex:
 
     @classmethod
     def get_chat_id(cls, record_id: str):
-        try:
-            client = cls._redis()
-            if client is not None:
-                value = client.get(_RECORD_KEY.format(record_id=record_id))
-                return cls._decode(value) if value is not None else None
-            return cache.get(_RECORD_KEY.format(record_id=record_id))
-        except Exception:
-            return None
+        client = cls._redis()
+        if client is not None:
+            value = client.get(_RECORD_KEY.format(record_id=record_id))
+            return cls._decode(value) if value is not None else None
+        return cache.get(_RECORD_KEY.format(record_id=record_id))
 
     @classmethod
     def records_for_chat(cls, chat_id: str) -> list:
-        try:
-            client = cls._redis()
-            if client is not None:
-                return sorted(cls._decode(v) for v in client.smembers(_CHAT_KEY.format(chat_id=chat_id)))
-            return sorted(cache.get(_CHAT_KEY.format(chat_id=chat_id)) or [])
-        except Exception:
-            return []
+        client = cls._redis()
+        if client is not None:
+            return sorted(cls._decode(v) for v in client.smembers(_CHAT_KEY.format(chat_id=chat_id)))
+        return sorted(cache.get(_CHAT_KEY.format(chat_id=chat_id)) or [])
 
     @classmethod
     def all_records(cls) -> list:
-        try:
-            client = cls._redis()
-            if client is not None:
-                return sorted(cls._decode(v) for v in client.smembers(_ALL_RECORDS_KEY))
-            return sorted(cache.get(_ALL_RECORDS_KEY) or [])
-        except Exception:
-            return []
+        client = cls._redis()
+        if client is not None:
+            return sorted(cls._decode(v) for v in client.smembers(_ALL_RECORDS_KEY))
+        return sorted(cache.get(_ALL_RECORDS_KEY) or [])
 
     @classmethod
     def has_record(cls, record_id: str) -> bool:
-        try:
-            client = cls._redis()
-            if client is not None:
-                return bool(client.exists(_RECORD_KEY.format(record_id=record_id)))
-            return cache.get(_RECORD_KEY.format(record_id=record_id)) is not None
-        except Exception:
-            return False
+        client = cls._redis()
+        if client is not None:
+            return bool(client.exists(_RECORD_KEY.format(record_id=record_id)))
+        return cache.get(_RECORD_KEY.format(record_id=record_id)) is not None
 
     @classmethod
     def active_records(cls, record_ids) -> list:
         active = []
         for record_id in record_ids:
-            try:
-                if not cls.has_record(record_id):
-                    continue
-                if run_owner.owner_alive(record_id):
-                    active.append(record_id)
-                else:
-                    cls.remove(record_id)
-            except Exception:
+            if not cls.has_record(record_id):
+                continue
+            if run_owner.owner_alive(record_id):
                 active.append(record_id)
+            else:
+                cls.remove(record_id)
         return sorted(set(active))
 
 
@@ -274,7 +259,14 @@ class WorkflowRunRegistry:
             return CancelResult.NOT_FOUND
         chat_id = str(chat_id)
         cancelled_count, failed_count = cls._cancel_local_by_chat_id(chat_id)
-        shared_records = _SharedRunIndex.active_records(_SharedRunIndex.records_for_chat(chat_id))
+        try:
+            shared_records = _SharedRunIndex.active_records(_SharedRunIndex.records_for_chat(chat_id))
+        except Exception as e:
+            maxkb_logger.error(f"Cancel by chat failed to read shared workflow index [{chat_id}]: {e}")
+            if cancelled_count > 0 or failed_count > 0:
+                emit("cancel_chat", {"chat_id": chat_id, "origin": run_owner.owner_id()})
+                return CancelResult.CANCELLED if cancelled_count > 0 else CancelResult.FAILED
+            return CancelResult.FAILED
         if cancelled_count > 0 or failed_count > 0:
             emit("cancel_chat", {"chat_id": chat_id, "origin": run_owner.owner_id()})
             return CancelResult.CANCELLED if cancelled_count > 0 else CancelResult.FAILED
@@ -296,7 +288,12 @@ class WorkflowRunRegistry:
         local_result = cls._cancel_local_by_record_id(record_id)
         if local_result != CancelResult.NOT_FOUND:
             return local_result
-        if not _SharedRunIndex.active_records([record_id]):
+        try:
+            active_records = _SharedRunIndex.active_records([record_id])
+        except Exception as e:
+            maxkb_logger.error(f"Cancel by record failed to read shared workflow index [{record_id}]: {e}")
+            return CancelResult.FAILED
+        if not active_records:
             return CancelResult.NOT_FOUND
         broadcast_ok = emit("cancel_record", {"chat_record_id": record_id, "origin": run_owner.owner_id()})
         return CancelResult.CANCELLED if broadcast_ok else CancelResult.FAILED
@@ -325,7 +322,11 @@ class WorkflowRunRegistry:
         with cls._lock:
             if record_id in cls._running:
                 return True
-        return bool(_SharedRunIndex.active_records([record_id]))
+        try:
+            return bool(_SharedRunIndex.active_records([record_id]))
+        except Exception as e:
+            maxkb_logger.error(f"Failed to read shared workflow index for record [{record_id}], assuming running: {e}")
+            return True
 
     @classmethod
     def is_chat_running(cls, chat_id: str) -> bool:
@@ -340,7 +341,11 @@ class WorkflowRunRegistry:
         with cls._lock:
             if chat_id in cls._chat_to_records and len(cls._chat_to_records[chat_id]) > 0:
                 return True
-        return bool(_SharedRunIndex.active_records(_SharedRunIndex.records_for_chat(chat_id)))
+        try:
+            return bool(_SharedRunIndex.active_records(_SharedRunIndex.records_for_chat(chat_id)))
+        except Exception as e:
+            maxkb_logger.error(f"Failed to read shared workflow index for chat [{chat_id}], assuming running: {e}")
+            return True
 
     @classmethod
     def running_count(cls) -> int:
@@ -358,7 +363,11 @@ class WorkflowRunRegistry:
         """
         with cls._lock:
             local_ids = set(cls._running.keys())
-        shared_ids = set(_SharedRunIndex.active_records(_SharedRunIndex.all_records()))
+        try:
+            shared_ids = set(_SharedRunIndex.active_records(_SharedRunIndex.all_records()))
+        except Exception as e:
+            maxkb_logger.error(f"Failed to read shared workflow index: {e}")
+            raise
         return sorted(local_ids | shared_ids)
 
 

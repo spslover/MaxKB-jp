@@ -14,7 +14,7 @@ const iframeUrl = computed(() => {
   const params = new URLSearchParams({
     agentid: props.config.agent_id ?? '',
     appid: props.config.corp_id ?? '',
-    lang: locale.value === 'en-US' ? 'en' : 'zh',
+    lang: locale.value === 'en-US' ? 'en' : locale.value === 'ja-JP' ? 'ja' : 'zh',
     login_type: 'CorpApp',
     redirect_uri: props.config.callback_url,
     state: props.loginService.wecomState,

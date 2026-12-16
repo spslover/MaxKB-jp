@@ -1,0 +1,135 @@
+{
+  "title": "ナレッジベース",
+  "list": "ナレッジベース一覧",
+  "menu": {
+    "library": "ナレッジベース",
+    "retrieval": "検索の最適化",
+    "integration": "アクセスと統合"
+  },
+  "categories": {
+    "all": "すべてのナレッジベース",
+    "shared": "共有ナレッジベース"
+  },
+  "help": {
+    "embeddingModelHint": "選択したナレッジベースは同じ埋め込みを使用する必要があります"
+  },
+  "base": {
+    "label": "一般ナレッジベース",
+    "createTitle": "一般ナレッジベースを作成",
+    "description": "ファイルをアップロードするか、コンテンツを手動で入力します。"
+  },
+  "web": {
+    "label": "Web ナレッジベース",
+    "createTitle": "Web ナレッジベースを作成",
+    "description": "Web サイトのリンクからコンテンツをインポートします。"
+  },
+  "lark": {
+    "label": "Lark ナレッジベース",
+    "createTitle": "Lark ナレッジベースを作成",
+    "description": "Lark ドキュメントからコンテンツをインポートします。"
+  },
+  "workflow": {
+    "label": "ワークフローナレッジベース",
+    "createTitle": "ワークフローナレッジベースを作成",
+    "description": "カスタムワークフローを使用してナレッジベースを構築します。",
+    "publishDataSourceRequiredMessage": "ナレッジベースワークフローを公開する前に、少なくとも 1 つのデータソースノードを追加してください。",
+    "documentImportUnavailableMessage": "このナレッジベースワークフローは公開されていません。ドキュメントをインポートする前に公開してください。",
+    "transform": {
+      "title": "ワークフローナレッジベースに変換",
+      "description": "既存のナレッジベースをワークフローのナレッジベースに変換して、よりオープンで柔軟なアプローチを実現できるようになりました。ノードをドラッグアンドドロップして、さまざまなデータソースからナレッジベースへの書き込みに至るプロセス全体を調整し、企業固有のナレッジベース管理ニーズに対応します。[ツール] で利用可能なデータソースとツールを使用できます。",
+      "futureDocumentsHint": "新しい処理方法は、変換後にインポートされたすべてのドキュメントに適用されます。",
+      "irreversibleMessage": "注: 変換を元に戻すことはできません。",
+      "confirmMessage": "変換を元に戻すことはできません。慎重に作業を進めてください。",
+      "action": "変換する",
+      "successMessage": "変換しました"
+    },
+    "template": {
+      "processingSettings": "ドキュメント処理設定",
+      "webSplit": "Web スマート分割",
+      "smartSplit": "スマートセグメンテーション",
+      "qaSource": "Q&A ペア",
+      "qaSplit": "Q&A ペアの分割",
+      "documentSegments": "ドキュメント段落リスト",
+      "aggregateSegments": "ドキュメント段落リストの集約",
+      "webSource": "Web サイト"
+    }
+  },
+  "fields": {
+    "name": {
+      "placeholder": "このナレッジベースの名前を入力してください",
+      "requiredMessage": "ナレッジベース名は必須です"
+    },
+    "description": {
+      "placeholder": "このナレッジベースの説明を入力してください",
+      "requiredMessage": "ナレッジベースの説明は必須です"
+    },
+    "embeddingModel": {
+      "placeholder": "埋め込みを選択してください",
+      "requiredMessage": "埋め込みモデルは必須です"
+    },
+    "targetKnowledge": {
+      "label": "対象のナレッジベース",
+      "placeholder": "対象となるナレッジベースを選択してください",
+      "requiredMessage": "対象となるナレッジベースが必要です"
+    },
+    "webRootUrl": {
+      "label": "Web サイトのルート URL",
+      "placeholder": "Web サイトのルート URL を入力してください",
+      "requiredMessage": "Web サイトのルート URL は必須です"
+    },
+    "selector": {
+      "label": "CSS セレクター",
+      "placeholder": "指定しない場合は body が使用されます。.classname、#idname、tagname を指定できます。"
+    }
+  },
+  "stats": {
+    "documents": "ドキュメント | ドキュメント",
+    "paragraphs": "段落 | 段落",
+    "characters": "文字 | 文字",
+    "images": "画像 | 画像",
+    "retrievalCount": "検索回数",
+    "lastRetrievedAt": "最終検索日時"
+  },
+  "actions": {
+    "migrate": "移行",
+    "migrateTo": "移行先を選択",
+    "generateEmbeddings": "埋め込みを生成",
+    "buildKeywordIndex": "キーワードインデックスを構築する",
+    "cancelEmbeddings": "埋め込み生成のキャンセル",
+    "cancelKeywordIndex": "キーワードのインデックス作成をキャンセルする"
+  },
+  "paragraphScope": {
+    "label": "段落の選択",
+    "unsuccessful": "以前に成功した段落をスキップする",
+    "all": "全段落"
+  },
+  "generateQuestions": {
+    "title": "質問を生成",
+    "cancel": "質問の生成をキャンセルする",
+    "prompt": {
+      "label": "プロンプト",
+      "description": "システムはプロンプト内の {data} を段落テキストに置き換えて AI モデルに送信します。\n生成された各質問を {questionTags} で囲むようモデルに指示し、システムが各質問を段落に関連付けられるようにします。\nプロンプトを調整するか、別のモデルを選択して結果を改善できます。",
+      "requiredMessage": "プロンプトは必須です",
+      "defaultValue": "内容: {data}\n\n上記の内容を要約し、その要約を使って 5 つの質問を生成してください。\n出力要件:\n- 質問のみを出力してください。\n- 各質問を {questionTags} で囲んでください。"
+    }
+  },
+  "import": {
+    "embeddingNotice": "ナレッジベースをインポートしました。ドキュメントにはまだ埋め込みがありません。設定で埋め込みモデルを選択し、ドキュメントの埋め込みを生成してください。"
+  },
+  "export": {
+    "title": "ナレッジベースをエクスポート",
+    "documentsExcel": "ドキュメントを Excel 形式でエクスポート",
+    "documentsZip": "ドキュメントを ZIP 形式でエクスポート",
+    "imagesZip": "画像を ZIP 形式でエクスポート",
+    "includeSourceFiles": "ソースファイルを含める",
+    "sourceFilesDescription": "インポート時にファイルの関連付けを自動的に復元するには、元のファイルを ZIP に含めます。テキストのみをエクスポートするには、これをオフのままにしておきます。"
+  },
+  "delete": {
+    "title": "ナレッジベース「{name}」を削除しますか？",
+    "batchTitle": "選択した {count} 件のナレッジベースを削除しますか？"
+  },
+  "messages": {
+    "missingWorkspace": "このナレッジベースにはワークスペース情報がありません。",
+    "migrateSuccess": "移行しました"
+  }
+}

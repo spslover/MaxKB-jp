@@ -1,0 +1,63 @@
+{
+  "sync": {
+    "title": "ナレッジベースの同期",
+    "label": "同期",
+    "method": "同期方法",
+    "incremental": {
+      "label": "増分同期",
+      "description": "未変更のドキュメントをスキップし、変更されたドキュメントを更新し、ソースに存在しないドキュメントを削除します。"
+    },
+    "replace": {
+      "label": "一致するドキュメントを置換",
+      "description": "ソースからドキュメントを再度取得し、一致するドキュメントを置き換えます。一致しない既存のドキュメントを保持します。"
+    },
+    "complete": {
+      "label": "完全同期",
+      "description": "このソースからすべてのドキュメントを取得して再構築します。他のソースのドキュメントは保持されます。"
+    },
+    "incrementalWarning": "増分同期では、変更されたドキュメントの段落が更新され、変更されていないドキュメントはスキップされます。",
+    "rebuildWarning": "同期では新しいデータを取得する前に既存のデータが削除されます。慎重に進めてください。",
+    "taskSubmitted": "同期タスクが送信されました"
+  },
+  "scheduledSync": {
+    "title": "スケジュール同期",
+    "settings": "同期設定",
+    "enabled": {
+      "label": "スケジュール同期を有効にする",
+      "description": "（設定したスケジュールで、このナレッジベースのドキュメントを自動的に同期します）"
+    },
+    "period": {
+      "label": "同期スケジュール",
+      "placeholder": "同期スケジュールを選択してください",
+      "requiredMessage": "同期スケジュールは必須です"
+    },
+    "time": {
+      "requiredMessage": "同期時刻は必須です"
+    },
+    "date": {
+      "requiredMessage": "同期日は必須です"
+    },
+    "interval": {
+      "minHoursMessage": "同期間隔は {count} 時間以上にしてください。 | 同期間隔は {count} 時間以上にしてください。",
+      "minMinutesMessage": "同期間隔は {count} 分以上にしてください。 | 同期間隔は {count} 分以上にしてください。"
+    }
+  },
+  "syncLog": {
+    "title": "同期ログ",
+    "time": "同期日時",
+    "content": "同期の詳細",
+    "status": {
+      "label": "同期ステータス",
+      "running": "同期中",
+      "synced": "同期済み",
+      "skipped": "スキップ",
+      "deleted": "削除済み"
+    },
+    "messages": {
+      "running": "同期を実行中です",
+      "taskInProgress": "別の同期タスクが実行中かキューに入れられているため、スキップされました。",
+      "syncDisabled": "スケジュールされた同期が無効になっているため、スキップされました。",
+      "skipped": "この同期はスキップされました。"
+    }
+  }
+}

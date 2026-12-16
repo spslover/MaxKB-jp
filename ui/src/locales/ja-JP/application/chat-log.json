@@ -1,0 +1,34 @@
+{
+  "chatLog": {
+    "title": "チャットログ",
+    "labels": {
+      "abstract": "要約",
+      "chatCount": "チャット数",
+      "annotations": "注釈",
+      "user": "ユーザー",
+      "lastChatTime": "最終チャット日時"
+    },
+    "feedback": {
+      "label": "ユーザーからのフィードバック",
+      "positive": "高評価",
+      "negative": "低評価"
+    },
+    "source": {
+      "online": "Web アプリ",
+      "apiCall": "API 呼び出し",
+      "wechatPublicAccount": "WeChat 公式アカウント",
+      "enterpriseWechatRobot": "WeCom ボット",
+      "trigger": "トリガー"
+    },
+    "cleanStrategy": {
+      "title": "クリーンアップポリシー",
+      "recordsPrefix": "チャットを削除する日数:",
+      "recordsSuffix": "日 | 日",
+      "attachmentsPrefix": "添付ファイルを削除する日数:",
+      "attachmentsSuffix": "日 | 日"
+    },
+    "addKnowledge": {
+      "title": "ナレッジベースに追加"
+    }
+  }
+}

@@ -5,6 +5,7 @@ import os
 from celery import Celery
 from kombu import Exchange, Queue
 from maxkb import settings
+from common.utils.logger import maxkb_logger
 from .heartbeat import *  # noqa: F403
 from .hmac_signed_serializer import register_hmac_signed_serializer
 
@@ -19,12 +20,26 @@ DEFAULT_WORKER_CONCURRENCY = 5
 
 def resolve_worker_concurrency(environ=None) -> int:
     env = environ if environ is not None else os.environ
-    raw = env.get(WORKER_CONCURRENCY_ENV, str(DEFAULT_WORKER_CONCURRENCY))
+    raw = env.get(WORKER_CONCURRENCY_ENV)
+    if raw is None:
+        return DEFAULT_WORKER_CONCURRENCY
     try:
         value = int(str(raw).strip())
     except (TypeError, ValueError):
+        maxkb_logger.warning(
+            "Invalid %s=%r; using default worker concurrency %s",
+            WORKER_CONCURRENCY_ENV,
+            raw,
+            DEFAULT_WORKER_CONCURRENCY,
+        )
         return DEFAULT_WORKER_CONCURRENCY
     if value < 1 or value > 1024:
+        maxkb_logger.warning(
+            "Out-of-range %s=%r; using default worker concurrency %s",
+            WORKER_CONCURRENCY_ENV,
+            raw,
+            DEFAULT_WORKER_CONCURRENCY,
+        )
         return DEFAULT_WORKER_CONCURRENCY
     return value
 

@@ -144,3 +144,22 @@ class WorkflowRunRegistryCrossInstanceTests(SimpleTestCase):
             wm = MagicMock()
             WorkflowRunRegistry.register("r1", "c1", wm)
         self.assertTrue(WorkflowRunRegistry.is_running("r1"))
+
+    def test_shared_index_read_failure_fails_closed_on_cancel_and_running_queries(self):
+        with patch.object(_SharedRunIndex, "records_for_chat", side_effect=RuntimeError("cache down")):
+            self.assertEqual(WorkflowRunRegistry.cancel_by_chat_id("c1"), CancelResult.FAILED)
+            self.assertTrue(WorkflowRunRegistry.is_chat_running("c1"))
+        with patch.object(_SharedRunIndex, "has_record", side_effect=RuntimeError("cache down")):
+            self.assertEqual(WorkflowRunRegistry.cancel_by_record_id("r1"), CancelResult.FAILED)
+            self.assertTrue(WorkflowRunRegistry.is_running("r1"))
+        with patch.object(_SharedRunIndex, "all_records", side_effect=RuntimeError("cache down")):
+            with self.assertRaises(RuntimeError):
+                WorkflowRunRegistry.running_ids()
+
+    def test_local_cancel_still_succeeds_when_shared_index_unavailable(self):
+        wm = MagicMock()
+        WorkflowRunRegistry.register("r1", "c1", wm)
+        with patch.object(_SharedRunIndex, "records_for_chat", side_effect=RuntimeError("cache down")):
+            result = WorkflowRunRegistry.cancel_by_chat_id("c1")
+        self.assertEqual(result, CancelResult.CANCELLED)
+        wm.cancel.assert_called_once_with()

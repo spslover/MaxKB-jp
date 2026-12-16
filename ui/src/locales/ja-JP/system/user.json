@@ -1,0 +1,73 @@
+{
+  "title": "ユーザー管理",
+  "createTitle": "ユーザーの作成",
+  "editTitle": "ユーザーの編集",
+  "placeholder": "ユーザー名または名前を選択してください",
+  "username": {
+    "label": "ユーザー名",
+    "placeholder": "ユーザー名を入力してください",
+    "requiredMessage": "ユーザー名は必須です",
+    "existsMessage": "ユーザー名はすでに存在します"
+  },
+  "name": {
+    "label": "名前",
+    "placeholder": "名前を入力してください",
+    "requiredMessage": "名前は必須です",
+    "existsMessage": "名前はすでに存在します"
+  },
+  "email": {
+    "label": "メールアドレス",
+    "placeholder": "メールアドレスを入力してください",
+    "requiredMessage": "メールアドレスは必須です",
+    "invalidMessage": "有効なメールアドレスを入力してください",
+    "existsMessage": "電子メールはすでに存在します"
+  },
+  "phone": {
+    "label": "電話番号",
+    "placeholder": "電話番号を入力してください",
+    "invalidMessage": "有効な電話番号を入力してください"
+  },
+  "password": {
+    "defaultLabel": "デフォルトのパスワード",
+    "changeTitle": "ユーザーのパスワードを変更する",
+    "changeSuccess": "パスワードを変更しました"
+  },
+  "role": {
+    "label": "ロール",
+    "placeholder": "ロールを選択してください",
+    "requiredMessage": "ロールは必須です",
+    "settingsTitle": "ロールの設定",
+    "add": "ロールの追加",
+    "set": "ロールを設定"
+  },
+  "workspace": {
+    "placeholder": "ワークスペースを選択してください",
+    "requiredMessage": "ワークスペースは必須です"
+  },
+  "assignment": {
+    "label": "割り当て方法",
+    "append": "追加",
+    "replace": "置換"
+  },
+  "source": {
+    "label": "ユーザーソース",
+    "placeholder": "ユーザーソースを選択してください",
+    "requiredMessage": "ユーザーソースは必須です",
+    "local": "システムユーザー",
+    "localFile": "ローカルファイル"
+  },
+  "import": {
+    "title": "ユーザーをインポート",
+    "onlyNewHint": "新しいユーザーのみがインポートされます",
+    "downloadTemplate": "テンプレートをダウンロード",
+    "formatMessage": "xlsx ファイルのみアップロードできます",
+    "successMessage": "{count} 名のユーザーをインポートしました | {count} 名のユーザーをインポートしました",
+    "skippedMessage": "{count} 名のユーザーをスキップしました | {count} 名のユーザーをスキップしました",
+    "conflictMessage": "{type} が競合しています"
+  },
+  "delete": {
+    "title": "ユーザー「{name}」を削除しますか？",
+    "batchTitle": "選択した {count} ユーザーを削除しますか？ | 選択した {count} ユーザーを削除しますか？",
+    "description": "このユーザーを削除しても、ユーザーが作成したリソース (エージェント、ナレッジベース、モデル) は削除されません。慎重に作業を進めてください。"
+  }
+}

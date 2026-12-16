@@ -1,0 +1,30 @@
+{
+  "title": "チャットユーザー",
+  "requiredMessage": "チャットユーザーは必須です",
+  "source": {
+    "local": "ローカルで作成"
+  },
+  "import": {
+    "description": "設定済みのユーザーソースからチャットユーザーを同期します。既存のユーザー名または名前を持つユーザーは再インポートされません。"
+  },
+  "quota": {
+    "title": "クォータ設定",
+    "saveSuccess": "クォータ設定を保存しました",
+    "usage": "トークン使用量/合計",
+    "expiresAt": "トークンの有効期限",
+    "unlimited": "無制限",
+    "method": {
+      "label": "クォータモード",
+      "unlimited": "無制限",
+      "periodic": "期間ごとの上限"
+    },
+    "period": {
+      "label": "期間",
+      "requiredMessage": "期間は必須です"
+    },
+    "tokenLimit": {
+      "label": "トークン上限 (K)",
+      "requiredMessage": "トークン上限は必須です"
+    }
+  }
+}

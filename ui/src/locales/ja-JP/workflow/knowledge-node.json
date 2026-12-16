@@ -1,0 +1,94 @@
+{
+  "searchKnowledge": {
+    "label": "ナレッジベースの検索",
+    "description": "ナレッジベースから関連する段落を取得する",
+    "image": {
+      "label": "画像の検索",
+      "placeholder": "検索画像を選択してください"
+    },
+    "segmentList": "取得した段落一覧",
+    "directAnswerSegments": "直接回答の対象となる段落",
+    "result": "検索結果",
+    "directAnswerContent": "直接回答の対象となるコンテンツ"
+  },
+  "searchDocument": {
+    "label": "ドキュメントタグの取得",
+    "description": "タグでドキュメントを絞り込む",
+    "searchMode": {
+      "label": "検索設定",
+      "auto": "自動",
+      "autoDescription": "検索質問に基づいてドキュメントタグを自動的に照合します",
+      "manual": "手動",
+      "manualDescription": "タグフィルター条件を手動で設定する"
+    },
+    "value": {
+      "placeholder": "値または変数"
+    }
+  },
+  "documentExtract": {
+    "label": "ドキュメントコンテンツの抽出",
+    "description": "ドキュメントを構造化コンテンツに解析する",
+    "content": "ドキュメントの内容"
+  },
+  "reranker": {
+    "label": "マルチソースリランキング",
+    "description": "複数のナレッジベースからの検索結果をリランキングする",
+    "content": {
+      "label": "リランキングするコンテンツ",
+      "placeholder": "リランキングするコンテンツを選択してください",
+      "requiredMessage": "リランキングするコンテンツは必須です"
+    },
+    "score": {
+      "label": "スコアがこの値より高い",
+      "description": "スコアが高いほど、関連性が高くなります。"
+    },
+    "resultList": "リランキング結果一覧",
+    "result": "リランキング結果",
+    "directAnswerSegments": "直接回答の対象となる段落",
+    "maxReferenceCharacters": "参照文字数の上限"
+  },
+  "documentSplit": {
+    "label": "ドキュメントの段落化",
+    "description": "セグメンテーション戦略を使用して、入力ドキュメントの内容を段落リストに分割します。",
+    "strategy": {
+      "label": "セグメンテーション戦略",
+      "placeholder": "セグメンテーション戦略を選択してください",
+      "requiredMessage": "セグメンテーション戦略が必要です"
+    },
+    "childChunkLength": {
+      "label": "サブチャンクの長さ",
+      "description": "検索精度と再現効率のバランスをとる",
+      "tooShortHint": "短すぎるチャンクは避けてください。50 文字未満では文脈が断片化され、クエリの意図に一致するコンテキストが少なすぎる可能性があります。",
+      "tooLongHint": "長すぎるチャンクは避けてください。500 文字を超えると冗長な情報が追加されて検索精度が低下し、より多くのストレージや計算リソースが必要になる可能性があります。"
+    },
+    "titleAsQuestion": "段落のタイトルを段落の関連質問として使用します",
+    "documentNameAsQuestion": "段落の関連質問としてドキュメント名を使用します",
+    "segmentList": "段落一覧"
+  },
+  "localFile": {
+    "label": "ローカルファイル",
+    "description": "ローカルドキュメントをアップロードしてドキュメント一覧を出力します。内容を解析するにはドキュメントコンテンツ抽出ノードを使用してください。",
+    "format": {
+      "label": "ファイル形式",
+      "placeholder": "ファイル形式を選択してください",
+      "requiredMessage": "ファイル形式の選択が必要です"
+    },
+    "fileCount": {
+      "label": "アップロードごとの最大ファイル数"
+    },
+    "fileSize": {
+      "label": "ファイルあたりの最大サイズ"
+    },
+    "fileList": "ファイルリスト"
+  },
+  "webSource": {
+    "label": "Web サイト",
+    "description": "ルート URL から Web データをクロールし、URL ごとに 1 つのドキュメントを内容付きで出力します。",
+    "noConfiguration": "設定項目はありません"
+  },
+  "knowledgeWrite": {
+    "label": "ナレッジベースへの書き込み",
+    "description": "入力段落を現在のナレッジベースに書き込み、埋め込みを生成します",
+    "content": "書き込む内容"
+  }
+}

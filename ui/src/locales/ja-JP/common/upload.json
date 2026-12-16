@@ -1,0 +1,47 @@
+{
+  "dropHint": "ここにドラッグアンドドロップします。",
+  "selectFile": "アップロードするファイルを選択してください",
+  "selectFiles": "ファイルを選択",
+  "selectFolder": "フォルダーを選択してください",
+  "replaceFile": "ファイルを置き換える",
+  "retryUpload": "アップロードを再試行します",
+  "limits": "一度に最大 {count} 個のファイルをアップロードできます。各ファイルのサイズは {size} MB 以下にしてください。 | 一度に最大 {count} 個のファイルをアップロードできます。各ファイルのサイズは {size} MB 以下にしてください。",
+  "formats": "対応している形式",
+  "types": {
+    "document": "ドキュメント",
+    "image": "画像",
+    "audio": "音声",
+    "video": "動画",
+    "other": "その他のファイル"
+  },
+  "extension": {
+    "add": "拡張子の追加",
+    "duplicateMessage": "ファイル拡張子はすでに存在します"
+  },
+  "requiredMessage": "ファイルは必須です",
+  "reselectFileMessage": "再度アップロードするファイルを選択してください",
+  "emptyFileMessage": "空のファイルはアップロードできません。",
+  "emptyContentMessage": "ファイルを空にすることはできません",
+  "sizeLimitMessage": "ファイルが大きすぎます",
+  "unsupportedFormatMessage": "サポートされていないファイル形式です",
+  "countLimitMessage": "一度に最大 {count} 個のファイルをアップロードできます。 | 一度に最大 {count} 個のファイルをアップロードできます。",
+  "networkErrorMessage": "ネットワークエラー",
+  "uploadInProgressMessage": "アップロードが完了するまでお待ちください。",
+  "noSuccessfulFilesMessage": "ファイルは正常にアップロードされませんでした。もう一度アップロードしてみてください。",
+  "status": {
+    "completed": "完了",
+    "uploading": "アップロード中",
+    "failed": "失敗",
+    "uploadFailed": "アップロードに失敗しました",
+    "allSucceeded": "すべてのファイルをアップロードしました"
+  },
+  "avatar": {
+    "title": "アバター設定",
+    "default": "デフォルトのアバター",
+    "customUpload": "カスタムアバターをアップロードする",
+    "uploadHint": "JPG、PNG、GIF ファイルに対応しています（最大 {size} MB）。",
+    "formatMessage": "JPG、PNG、GIF の画像のみがサポートされています。",
+    "sizeLimitMessage": "ファイルサイズは {size} MB を超えてはなりません。"
+  },
+  "imageSizeMessage": "画像サイズは {size} MB を超えてはなりません"
+}

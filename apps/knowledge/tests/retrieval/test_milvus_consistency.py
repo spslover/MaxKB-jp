@@ -177,6 +177,22 @@ class MilvusConsistencyTests(TestCase):
                     )
 
 
+    def test_list_ids_paginates_rejects_invalid_response_and_str_list_escapes(self):
+        store = MilvusVector()
+        with patch.object(store, "_has_collection", return_value=True), patch.object(store, "_post_required") as post:
+            post.return_value = {"data": [{"id": "id-1"}, {"id": "id-2"}]}
+            self.assertEqual(store._list_ids(str(self.source.id)), ["id-1", "id-2"])
+            self.assertEqual(post.call_args.args[0], "/v2/vectordb/entities/query")
+            post.return_value = {"data": "invalid"}
+            with self.assertRaises(AppApiException):
+                store._list_ids(str(self.source.id))
+            post.return_value = {"data": [{}]}
+            with self.assertRaises(AppApiException):
+                store._list_ids(str(self.source.id))
+        values = ['a"b', "c\\d", "line\nbreak"]
+        self.assertEqual(json.loads(store._str_list(values)), values)
+
+
 @skipUnless(os.environ.get("MILVUS_LIVE_TEST_URL"), "Requires a dedicated disposable Milvus instance")
 class MilvusLiveConsistencyTests(SeedDataTransactionTestCase):
     """Real PostgreSQL + Milvus; only synthetic UUID collections are created and dropped."""

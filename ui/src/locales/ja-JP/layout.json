@@ -1,0 +1,35 @@
+{
+  "licenseMissingOrExpired": "ライセンスがアップロードされていないか、有効期限が切れています。",
+  "upgrade": "アップグレード",
+  "returnWorkspace": "ワークスペースへ",
+  "project": "プロジェクト URL",
+  "userManual": "ユーザーマニュアル",
+  "forum": "フォーラムサポート",
+  "about": {
+    "title": "バージョン情報",
+    "editions": {
+      "professional": "プロフェッショナル版",
+      "enterprise": "エンタープライズ版",
+      "community": "コミュニティ版"
+    },
+    "fields": {
+      "corporation": "認証済み",
+      "expiresAt": "有効期限",
+      "edition": "エディション",
+      "version": "バージョン",
+      "serialNo": "シリアル番号"
+    },
+    "expiration": {
+      "expired": "期限切れ",
+      "soon": "まもなく期限切れ",
+      "minutes": "あと {count} 分で期限切れ | あと {count} 分で期限切れ",
+      "hours": "あと {count} 時間で期限切れ | あと {count} 時間で期限切れ",
+      "days": "あと {count} 日で期限切れ | あと {count} 日で期限切れ"
+    },
+    "updateLicense": "ライセンスを更新",
+    "copyright": "無断転載を禁じます",
+    "company": "FIT2CLOUD"
+  },
+  "slogan": "強力で使いやすいエンタープライズ向けエージェントプラットフォーム",
+  "collapseNavigation": "ナビゲーションを折りたたむ"
+}

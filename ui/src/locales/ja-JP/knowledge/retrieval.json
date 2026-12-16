@@ -1,0 +1,51 @@
+{
+  "retrieval": {
+    "parameters": "検索パラメータ",
+    "mode": "検索モード",
+    "embedding": {
+      "label": "ベクトル検索",
+      "description": "ベクトル検索は、ベクトルの類似性に基づいて結果を取得するため、大規模なナレッジベースに適しています。"
+    },
+    "keywords": {
+      "label": "全文検索",
+      "description": "全文検索は、テキストの類似性に基づいて結果を取得するため、小規模なナレッジベースに適しています。"
+    },
+    "blend": {
+      "label": "ハイブリッド検索",
+      "description": "ハイブリッド検索は、ベクトルとテキストの両方の類似性に基づいて結果を取得するため、中規模なナレッジベースに適しています。"
+    },
+    "similarity": {
+      "label": "類似度がこの値より高い",
+      "description": "類似性が高いほど、関連性が強くなります。"
+    },
+    "topNumber": "上位段落",
+    "maxReferenceCharacters": "参照文字数の上限",
+    "imageVector": "画像ベクトル",
+    "textVector": "テキストベクトル"
+  },
+  "hitTest": {
+    "title": "検索テスト",
+    "description": "ユーザーの質問に関連するナレッジを検索し、回答の品質を向上させます。",
+    "query": {
+      "title": "このクエリ",
+      "placeholder": "テスト内容を入力してください",
+      "imageDropHint": "画像を入力ボックスにドラッグしてアップロードしてください"
+    },
+    "results": {
+      "title": "クエリ結果",
+      "initialEmpty": "検索したナレッジがここに表示されます",
+      "empty": "関連するナレッジが見つかりませんでした。検索パラメータを調整してください。"
+    },
+    "test": "テスト"
+  },
+  "externalRetrieval": {
+    "title": "外部検索サービス",
+    "description": "サードパーティサービスは、API / MCP を通じてこのナレッジベースを検索できます。",
+    "apiService": {
+      "label": "API サービス",
+      "description": "有効にすると、チャットユーザーは API キーを使用して API 経由でこのナレッジベースを検索できます。"
+    },
+    "apiExample": "API リクエストの例",
+    "loadFailed": "外部検索サービスの読み込みに失敗しました"
+  }
+}

@@ -55,7 +55,8 @@ class Command(BaseCommand):
             self.stdout.write(
                 f"pg_rows={totals['pg_rows']} consistent={totals['consistent']} "
                 f"missing_in_milvus={totals['missing_in_milvus']} "
-                f"metadata_mismatch={totals['metadata_mismatch']}"
+                f"metadata_mismatch={totals['metadata_mismatch']} "
+                f"orphan_in_milvus={totals.get('orphan_in_milvus', 0)}"
             )
             if repaired is not None:
                 self.stdout.write(f"repaired={json.dumps(repaired['repaired'], ensure_ascii=False)}")

@@ -1,0 +1,63 @@
+{
+  "title": "トリガー",
+  "createTitle": "トリガーの作成",
+  "editTitle": "トリガーの編集",
+  "fields": {
+    "name": {
+      "label": "トリガー名",
+      "placeholder": "トリガー名を入力してください",
+      "requiredMessage": "トリガー名は必須です"
+    }
+  },
+  "scheduled": {
+    "label": "スケジュールされたトリガー",
+    "description": "スケジュールされた時間にタスクを実行する",
+    "period": {
+      "label": "トリガースケジュール",
+      "placeholder": "トリガースケジュールを選択してください",
+      "requiredMessage": "トリガースケジュールは必須です"
+    }
+  },
+  "event": {
+    "label": "イベントトリガー",
+    "description": "イベント発生時にタスクを実行する",
+    "url": {
+      "label": "イベント URL"
+    },
+    "token": {
+      "requiredMessage": "Bearer トークンが必要です"
+    }
+  },
+  "requestParameters": {
+    "title": "リクエストパラメータ",
+    "addTitle": "リクエストパラメータの追加",
+    "editTitle": "リクエストパラメータの編集",
+    "name": {
+      "label": "パラメータ名",
+      "placeholder": "パラメータ名を入力してください",
+      "requiredMessage": "パラメータ名は必須です",
+      "duplicateMessage": "パラメータ名はすでに存在します"
+    },
+    "dataType": {
+      "placeholder": "データ型を選択してください",
+      "requiredMessage": "パラメータのタイプは必須です"
+    }
+  },
+  "taskExecution": {
+    "label": "タスクの実行",
+    "task": "トリガーされたタスク",
+    "triggerInput": "トリガー入力",
+    "requiredMessage": "少なくとも 1 つのタスクが必要です",
+    "invalidReferenceMessage": "有効なイベントリクエストパラメータを選択するか、カスタムに切り替えてください",
+    "triggerFailed": "トリガーの実行に失敗しました"
+  },
+  "labels": {
+    "task": "タスク",
+    "nextRunTime": "次回実行日時"
+  },
+  "delete": {
+    "title": "トリガー「{name}」を削除しますか？",
+    "batchTitle": "選択した {count} トリガーを削除しますか？ | 選択した {count} トリガーを削除しますか？",
+    "description": "このトリガーを削除すると、タスクが停止され、関連する実行履歴が削除されます。"
+  }
+}

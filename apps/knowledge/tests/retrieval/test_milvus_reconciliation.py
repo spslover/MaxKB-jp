@@ -3,18 +3,29 @@ from io import StringIO
 from unittest.mock import MagicMock, patch
 from uuid import uuid4
 
+from django.core.cache import cache
 from django.core.management import call_command
 from django.core.management.base import CommandError
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from common.exception.app_exception import AppApiException
 from knowledge.models import Document, Embedding, Knowledge, Paragraph, SourceType
 from knowledge.services.vector_consistency import (
+    VECTOR_CONSISTENCY_CACHE_KEY,
+    VECTOR_CONSISTENCY_TIMESTAMP_CACHE_KEY,
+    _parse_embedding,
     audit_milvus_consistency,
     rebuild_milvus_knowledge,
     repair_milvus_consistency,
 )
 from knowledge.vector.milvus_vector import MilvusVector
+
+LOCMEM_CACHE = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "LOCATION": "maxkb-vector-consistency-tests",
+    }
+}
 
 
 class FakeMilvusStore:
@@ -44,9 +55,22 @@ class FakeMilvusStore:
         for record in records:
             self.records[str(record["id"])] = dict(record)
 
+    def _list_ids(self, knowledge_id, batch_size=1000):
+        if str(knowledge_id) != self.knowledge_id:
+            return []
+        return sorted(self.records.keys())
 
+    def _delete_ids(self, knowledge_id, ids):
+        if str(knowledge_id) != self.knowledge_id:
+            return
+        for embedding_id in ids:
+            self.records.pop(str(embedding_id), None)
+
+
+@override_settings(CACHES=LOCMEM_CACHE)
 class MilvusReconciliationTests(TestCase):
     def setUp(self):
+        cache.clear()
         self.knowledge = Knowledge.objects.create(name="Reconcile", desc="")
         self.document = Document.objects.create(knowledge=self.knowledge, name="Doc", char_length=0)
         self.paragraph = Paragraph.objects.create(knowledge=self.knowledge, document=self.document, content="paragraph")
@@ -115,7 +139,7 @@ class MilvusReconciliationTests(TestCase):
 
         result = repair_milvus_consistency([str(self.knowledge.id)], store=store)
 
-        self.assertEqual(result["repaired"], {"metadata": 1, "missing": 1})
+        self.assertEqual(result["repaired"], {"metadata": 1, "missing": 1, "orphan": 0})
         self.assertEqual(result["unresolved"], {str(self.knowledge.id): [missing_without_vector.id]})
         self.assertEqual(len(store.upserts), 1)
         upserted_kid, records = store.upserts[0]
@@ -130,6 +154,59 @@ class MilvusReconciliationTests(TestCase):
         self.assertEqual(after["totals"]["metadata_mismatch"], 0)
         self.assertEqual(after["totals"]["missing_in_milvus"], 1)
         self.assertEqual(after["totals"]["consistent"], 3)
+
+    def test_audit_detects_orphan_milvus_vectors_and_repair_deletes_them(self):
+        pg_row = self.create_embedding()
+        orphan_id = str(uuid4())
+        store = FakeMilvusStore(
+            self.knowledge.id,
+            {
+                pg_row.id: self.metadata(pg_row),
+                orphan_id: {"id": orphan_id},
+            },
+        )
+
+        report = audit_milvus_consistency([str(self.knowledge.id)], store=store)
+
+        detail = report["knowledge"][str(self.knowledge.id)]
+        self.assertEqual(detail["orphan_ids"], [orphan_id])
+        self.assertEqual(detail["orphan_in_milvus"], 1)
+        self.assertEqual(report["totals"]["orphan_in_milvus"], 1)
+        self.assertEqual(report["totals"]["milvus_rows"], 2)
+        self.assertEqual(report["totals"]["inconsistent"], 1)
+
+        result = repair_milvus_consistency([str(self.knowledge.id)], store=store)
+
+        self.assertEqual(result["repaired"], {"metadata": 0, "missing": 0, "orphan": 1})
+        self.assertNotIn(orphan_id, store.records)
+        after = audit_milvus_consistency([str(self.knowledge.id)], store=store)
+        self.assertEqual(after["totals"]["orphan_in_milvus"], 0)
+        self.assertEqual(after["totals"]["inconsistent"], 0)
+
+    def test_parse_embedding_rejects_corrupt_values(self):
+        self.assertEqual(_parse_embedding("[0.1, 0.2]"), [0.1, 0.2])
+        self.assertEqual(_parse_embedding([1, 2]), [1.0, 2.0])
+        for value in (None, "", "not-json", "[0.1, \"bad\"]", "[1, {}]", {"bad": 1}, 42, object()):
+            with self.subTest(value=value):
+                self.assertIsNone(_parse_embedding(value))
+
+    def test_audit_caches_consistency_metrics_for_observability(self):
+        row = self.create_embedding()
+        store = FakeMilvusStore(self.knowledge.id, {})
+
+        audit_milvus_consistency([str(self.knowledge.id)], store=store)
+
+        summary = cache.get(VECTOR_CONSISTENCY_CACHE_KEY)
+        self.assertEqual(summary["pg_rows"], 1)
+        self.assertEqual(summary["missing_in_milvus"], 1)
+        self.assertEqual(summary["inconsistent"], 1)
+        self.assertIsNotNone(cache.get(VECTOR_CONSISTENCY_TIMESTAMP_CACHE_KEY))
+        self.assertTrue(row.id)
+
+    def test_milvus_str_list_escapes_filter_values(self):
+        values = ['a"b', "c\\d", "line\nbreak"]
+        rendered = MilvusVector._str_list(values)
+        self.assertEqual(json.loads(rendered), values)
 
     def test_batch_save_compensates_milvus_failure_and_removes_pg_rows(self):
         before = Embedding.objects.filter(knowledge_id=self.knowledge.id).count()
