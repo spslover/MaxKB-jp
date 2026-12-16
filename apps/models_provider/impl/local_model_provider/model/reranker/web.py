@@ -51,6 +51,7 @@ class LocalReranker(MaxKBBaseModel, BaseModel, BaseDocumentCompressor):
                 "query": query,
             },
             headers={"Content-Type": "application/json"},
+            timeout=120,
         )
         result = res.json()
         if result.get("code", 500) == 200:

@@ -262,6 +262,68 @@ def authorize_file_delete(file, request):
         _deny()
 
 
+def authorize_file_upload(request, source_type, source_id):
+    """校验系统用户将文件归属到受保护资源时的编辑权限。"""
+    if source_type in (FileSourceType.KNOWLEDGE, FileSourceType.DOCUMENT, FileSourceType.PARAGRAPH):
+        knowledge_id = _knowledge_id_for_file_source(source_type, source_id)
+        knowledge = QuerySet(Knowledge).filter(id=knowledge_id).first() if knowledge_id else None
+        if knowledge is None:
+            _deny()
+        check = get_is_permissions(request, workspace_id=knowledge.workspace_id, knowledge_id=str(knowledge.id))
+        if knowledge.scope == KnowledgeScope.SHARED:
+            allowed = check(
+                RoleConstants.ADMIN,
+                PermissionConstants.SHARED_KNOWLEDGE_EDIT,
+                PermissionConstants.SHARED_KNOWLEDGE_DOCUMENT_EDIT,
+                PermissionConstants.SHARED_KNOWLEDGE_IMAGE_EDIT,
+            )
+        else:
+            allowed = check(
+                RoleConstants.ADMIN,
+                RoleConstants.WORKSPACE_MANAGE.get_workspace_role(),
+                PermissionConstants.KNOWLEDGE_EDIT.get_workspace_knowledge_permission(),
+                PermissionConstants.KNOWLEDGE_EDIT.get_workspace_permission_workspace_manage_role(),
+                PermissionConstants.KNOWLEDGE_DOCUMENT_CREATE.get_workspace_knowledge_permission(),
+                PermissionConstants.KNOWLEDGE_DOCUMENT_CREATE.get_workspace_permission_workspace_manage_role(),
+                PermissionConstants.KNOWLEDGE_DOCUMENT_EDIT.get_workspace_knowledge_permission(),
+                PermissionConstants.KNOWLEDGE_DOCUMENT_EDIT.get_workspace_permission_workspace_manage_role(),
+                PermissionConstants.KNOWLEDGE_IMAGE_EDIT.get_workspace_knowledge_permission(),
+                PermissionConstants.KNOWLEDGE_WORKFLOW_EDIT.get_workspace_knowledge_permission(),
+            )
+        if not allowed:
+            _deny()
+        return
+    if source_type == FileSourceType.TOOL and source_id and source_id != FileSourceType.TEMPORARY_120_MINUTE.value:
+        tool = QuerySet(Tool).filter(id=source_id).first()
+        if tool is None:
+            _deny()
+        check = get_is_permissions(request, workspace_id=tool.workspace_id, tool_id=str(tool.id))
+        allowed = check(
+            RoleConstants.ADMIN,
+            RoleConstants.WORKSPACE_MANAGE.get_workspace_role(),
+            PermissionConstants.TOOL_EDIT.get_workspace_tool_permission(),
+            PermissionConstants.TOOL_EDIT.get_workspace_permission_workspace_manage_role(),
+        )
+        if not allowed:
+            _deny()
+        return
+    if source_type == FileSourceType.APPLICATION and source_id:
+        application = QuerySet(Application).filter(id=source_id).first()
+        if application is None:
+            _deny()
+        check = get_is_permissions(
+            request, workspace_id=application.workspace_id, application_id=str(application.id)
+        )
+        allowed = check(
+            RoleConstants.ADMIN,
+            RoleConstants.WORKSPACE_MANAGE.get_workspace_role(),
+            PermissionConstants.APPLICATION_EDIT.get_workspace_application_permission(),
+            PermissionConstants.APPLICATION_EDIT.get_workspace_permission_workspace_manage_role(),
+        )
+        if not allowed:
+            _deny()
+
+
 def parse_file_token(mk_file_auth):
     if str(mk_file_auth).startswith("application-") or str(mk_file_auth).startswith("agent-"):
         # 如果是应用的key访问的话 那么就是能访问整个应用的文件 暂定

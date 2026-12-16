@@ -153,6 +153,17 @@ class WorkflowManage:
         with self._lock:
             if self.done or node.status not in (Status.RUNNING, Status.BEFORE_RUNNING):
                 return
+            # 在取消前与节点 complete() 串行化抢占完成标记，禁止取消期间/之后迟到的完成再派发下游节点。
+            complete_lock = getattr(node, "_complete_lock", None)
+            if complete_lock is not None:
+                with complete_lock:
+                    if node._completed:
+                        return
+                    node._completed = True
+            else:
+                if getattr(node, "_completed", False):
+                    return
+                node._completed = True
             if self.error is None:
                 node_name = node.get_node_name() if hasattr(node, "get_node_name") else None
                 node_name = node_name or getattr(node.node, "properties", {}).get("stepName") or node.node.id

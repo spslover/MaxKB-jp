@@ -43,6 +43,7 @@ class LocalEmbedding(MaxKBBaseEmbeddingModel, BaseModel, Embeddings):
         res = requests.post(
             f"{CONFIG.get('LOCAL_MODEL_PROTOCOL')}://{bind}{prefix}/api/model/{self.model_id}/embed_query",
             {"text": text},
+            timeout=60,
         )
         result = res.json()
         if result.get("code", 500) == 200:
@@ -55,6 +56,7 @@ class LocalEmbedding(MaxKBBaseEmbeddingModel, BaseModel, Embeddings):
         res = requests.post(
             f"{CONFIG.get('LOCAL_MODEL_PROTOCOL')}://{bind}{prefix}/api/model/{self.model_id}/embed_documents",
             {"texts": texts},
+            timeout=300,
         )
         result = res.json()
         if result.get("code", 500) == 200:

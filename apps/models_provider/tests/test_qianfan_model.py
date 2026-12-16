@@ -150,7 +150,10 @@ class QianfanDynamicModelTests(SimpleTestCase):
             return response
 
         provider = QianfanModelProvider()
-        with patch("models_provider.base_model_provider.requests.get", side_effect=fake_get):
+        with (
+            patch("common.utils.url_validator.is_safe_outbound_url", return_value=True),
+            patch("models_provider.base_model_provider.requests.get", side_effect=fake_get),
+        ):
             vision_models = provider.get_model_list(
                 "IMAGE", api_key="[API_KEY]", api_base=api_base, allow_builtin_fallback=False
             )

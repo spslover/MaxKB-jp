@@ -419,11 +419,13 @@ class ParagraphSerializers(serializers.Serializer):
 
         def is_valid(self, *, raise_exception=False):
             super().is_valid(raise_exception=True)
-            if (
-                not QuerySet(Document)
-                .filter(id=self.data.get("document_id"), knowledge_id=self.data.get("knowledge_id"))
-                .exists()
-            ):
+            query_set = QuerySet(Document).filter(
+                id=self.data.get("document_id"), knowledge_id=self.data.get("knowledge_id")
+            )
+            workspace_id = self.data.get("workspace_id")
+            if workspace_id:
+                query_set = query_set.filter(knowledge__workspace_id=workspace_id)
+            if not query_set.exists():
                 raise AppApiException(500, _("The document id is incorrect"))
 
         @transaction.atomic

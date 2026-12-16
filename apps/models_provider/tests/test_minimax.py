@@ -88,7 +88,7 @@ class MiniMaxProviderTest(unittest.TestCase):
 
         calls = []
 
-        def fake_get(url, headers=None, timeout=None):
+        def fake_get(url, headers=None, timeout=None, **kwargs):
             calls.append((url, headers))
             resp = Mock()
             resp.status_code = 200
@@ -101,19 +101,28 @@ class MiniMaxProviderTest(unittest.TestCase):
             }
             return resp
 
-        with patch("models_provider.base_model_provider.requests.get", side_effect=fake_get):
+        with (
+            patch("common.utils.url_validator.is_safe_outbound_url", return_value=True),
+            patch("models_provider.base_model_provider.requests.get", side_effect=fake_get),
+        ):
             models = self.provider.get_model_list("LLM", api_key="secret-key")
 
         self.assertEqual(calls, [("https://api.minimaxi.com/v1/models", {"Authorization": "Bearer secret-key"})])
         self.assertEqual([m["name"] for m in models], ["MiniMax-M2"])
 
-        with patch("models_provider.base_model_provider.requests.get", side_effect=fake_get):
+        with (
+            patch("common.utils.url_validator.is_safe_outbound_url", return_value=True),
+            patch("models_provider.base_model_provider.requests.get", side_effect=fake_get),
+        ):
             tts = self.provider.get_model_list("TTS", api_key="secret-key")
         self.assertEqual([m["name"] for m in tts], ["speech-02-hd"])
         self.assertEqual(tts[0]["model_type"], ModelTypeConst.TTS.name)
 
     def test_dynamic_model_list_falls_back_without_or_with_bad_key(self):
-        with patch("models_provider.base_model_provider.requests.get", return_value=Mock(status_code=401)):
+        with (
+            patch("common.utils.url_validator.is_safe_outbound_url", return_value=True),
+            patch("models_provider.base_model_provider.requests.get", return_value=Mock(status_code=401)),
+        ):
             fallback = self.provider.get_model_list("LLM", api_key="bad-key")
         builtin = self.provider.get_model_list("LLM")
         self.assertEqual([m["name"] for m in fallback], [m["name"] for m in builtin])
@@ -123,14 +132,17 @@ class MiniMaxProviderTest(unittest.TestCase):
         """官方 /models 未返回所选类型（如 MiniMax 的 TTS/TTI）时，get_model_list 须回退到内置列表。"""
         from models_provider.base_model_provider import ModelTypeConst
 
-        def fake_get(url, headers=None, timeout=None):
+        def fake_get(url, headers=None, timeout=None, **kwargs):
             resp = Mock()
             resp.status_code = 200
             # 官方列表只返回对话模型，不含 TTS（复现 Bug 1：语音合成获取模型返回 data: []）。
             resp.json.return_value = {"object": "list", "data": [{"id": "MiniMax-M2", "object": "model"}]}
             return resp
 
-        with patch("models_provider.base_model_provider.requests.get", side_effect=fake_get):
+        with (
+            patch("common.utils.url_validator.is_safe_outbound_url", return_value=True),
+            patch("models_provider.base_model_provider.requests.get", side_effect=fake_get),
+        ):
             # 实时查询（不带内置兜底）对该类型仍应为空。
             live = self.provider.get_model_list("TTS", api_key="type-missing-key", allow_builtin_fallback=False)
             # 内置兜底开启时，应返回内置 TTS 模型，而不是空列表。

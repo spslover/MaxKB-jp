@@ -44,6 +44,7 @@ class HistoryChatModel(serializers.ModelSerializer):
 class VoteSerializer(serializers.Serializer):
     application_id = serializers.UUIDField(required=True, label=_("Application ID"))
     chat_id = serializers.UUIDField(required=True, label=_("Conversation ID"))
+    chat_user_id = serializers.CharField(required=True, label=_("Conversation user"))
 
     chat_record_id = serializers.UUIDField(required=True, label=_("Conversation record id"))
 
@@ -58,11 +59,12 @@ class VoteSerializer(serializers.Serializer):
                 500, gettext("Voting on the current session minutes, please do not send repeated requests")
             )
         try:
-            chat_record_details_model = QuerySet(ChatRecord).get(
+            chat_record_details_model = QuerySet(ChatRecord).filter(
                 id=self.data.get("chat_record_id"),
                 chat_id=self.data.get("chat_id"),
                 chat__application_id=self.data.get("application_id"),
-            )
+                chat__chat_user_id=self.data.get("chat_user_id"),
+            ).first()
             if chat_record_details_model is None:
                 raise AppApiException(500, gettext("Non-existent conversation chat_record_id"))
             vote_status = instance.get("vote_status")

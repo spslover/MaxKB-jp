@@ -1,7 +1,9 @@
+from application.models import ChatUserType
 from django.db.models import QuerySet
 from django.utils.translation import gettext_lazy as _
 
 from common.auth import ChatTokenAuth
+from common.exception.app_exception import AppUnauthorizedFailed
 from common.log.log import log
 from common.result import DefaultResultSerializer, result
 from drf_spectacular.utils import OpenApiResponse, extend_schema
@@ -29,8 +31,14 @@ class ChatUserApiKeyView(APIView):
         },
         tags=[_("V3 Chat User API Key")],  # type: ignore
     )
+    @staticmethod
+    def _require_chat_user(request: Request):
+        if getattr(request.user, "type", None) != ChatUserType.CHAT_USER:
+            raise AppUnauthorizedFailed(403, _("No permission to access"))
+
     @log(menu="Chat User API Key", operate="Add chat user API key")
     def post(self, request: Request):
+        self._require_chat_user(request)
         return result.success(ChatUserApiKeySerializer(data={"user_id": request.user.id}).generate())
 
     @extend_schema(
@@ -49,6 +57,7 @@ class ChatUserApiKeyView(APIView):
     )
     @log(menu="Chat User API Key", operate="Get chat user API key")
     def get(self, request: Request):
+        self._require_chat_user(request)
         user_id = request.user.id
         api_key = QuerySet(ChatUserApiKey).filter(user_id=user_id).first()
         if api_key is None:

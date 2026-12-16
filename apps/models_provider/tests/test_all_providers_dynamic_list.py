@@ -66,7 +66,10 @@ class AllProvidersDynamicModelListTest(SimpleTestCase):
                 resp.json.return_value = {"object": "list", "data": [{"id": n} for n in all_names]}
                 return resp
 
-            with patch("models_provider.base_model_provider.requests.get", side_effect=fake_get):
+            with (
+                patch("common.utils.url_validator.is_safe_outbound_url", return_value=True),
+                patch("models_provider.base_model_provider.requests.get", side_effect=fake_get),
+            ):
                 for model_type, names in catalog.items():
                     # 跨类型重名模型不参与断言（动态列表只归属一次）。
                     duplicated = {n for n in names if sum(n in ns for ns in catalog.values()) > 1}
@@ -98,7 +101,10 @@ class AllProvidersDynamicModelListTest(SimpleTestCase):
             resp.json.return_value = {"object": "list", "data": items}
             return resp
 
-        with patch("models_provider.base_model_provider.requests.get", side_effect=fake_get):
+        with (
+            patch("common.utils.url_validator.is_safe_outbound_url", return_value=True),
+            patch("models_provider.base_model_provider.requests.get", side_effect=fake_get),
+        ):
             llm = _dynamic_names(provider, "LLM")
             # 带 image 输入的多模态对话模型在本供应商无 IMAGE 实现时归入 LLM；纯绘图模型归 TTI 且不混入 LLM。
             self.assertIn("deepseek-flash", llm)
@@ -118,7 +124,10 @@ class AllProvidersDynamicModelListTest(SimpleTestCase):
             resp.json.return_value = {"data": [{"id": n} for n in all_names]}
             return resp
 
-        with patch("models_provider.base_model_provider.requests.get", side_effect=fake_get):
+        with (
+            patch("common.utils.url_validator.is_safe_outbound_url", return_value=True),
+            patch("models_provider.base_model_provider.requests.get", side_effect=fake_get),
+        ):
             for model_type, names in catalog.items():
                 duplicated = {n for n in names if sum(n in ns for ns in catalog.values()) > 1}
                 expected = sorted(n for n in names if n not in duplicated)
@@ -145,7 +154,10 @@ class AllProvidersDynamicModelListTest(SimpleTestCase):
                 resp.json.return_value = {"data": [{"id": n} for n in all_names]}
             return resp
 
-        with patch("models_provider.base_model_provider.requests.get", side_effect=fake_get):
+        with (
+            patch("common.utils.url_validator.is_safe_outbound_url", return_value=True),
+            patch("models_provider.base_model_provider.requests.get", side_effect=fake_get),
+        ):
             for model_type, names in catalog.items():
                 duplicated = {n for n in names if sum(n in ns for ns in catalog.values()) > 1}
                 expected = sorted(n for n in names if n not in duplicated)
@@ -164,7 +176,10 @@ class AllProvidersDynamicModelListTest(SimpleTestCase):
         response.status_code = 200
         response.output = {"models": [{"model": n} for n in all_names]}
 
-        with patch.object(dashscope.Models, "list", return_value=response):
+        with (
+            patch("common.utils.url_validator.is_safe_outbound_url", return_value=True),
+            patch.object(dashscope.Models, "list", return_value=response),
+        ):
             for model_type, names in catalog.items():
                 duplicated = {n for n in names if sum(n in ns for ns in catalog.values()) > 1}
                 expected = sorted(n for n in names if n not in duplicated)

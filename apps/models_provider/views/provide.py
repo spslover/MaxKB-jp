@@ -67,14 +67,16 @@ def _validate_required_credential(provider_handler, model_type, credential):
         )
 
 
-def _require_model_edit_permission(request, model_id):
+def _require_model_edit_permission(request, model_id, strict=False):
     if not model_id:
         return
     try:
         model = Model.objects.filter(id=model_id).only("id", "workspace_id").first()
-    except ValidationError:
-        return
+    except (ValidationError, ValueError):
+        model = None
     if model is None:
+        if strict:
+            raise AppUnauthorizedFailed(403, _("No permission to access"))
         return
     if model.workspace_id == "None":
         permissions = (PermissionConstants.SHARED_MODEL_EDIT, RoleConstants.ADMIN)
@@ -88,6 +90,34 @@ def _require_model_edit_permission(request, model_id):
         )
     if not get_is_permissions(request, workspace_id=model.workspace_id, model_id=str(model.id))(*permissions):
         raise AppUnauthorizedFailed(403, _("No permission to access"))
+
+
+def _require_model_list_permission(request, model_id):
+    """实时查询模型列表会由服务端请求用户提供的 api_base，必须校验模型管理权限。"""
+    if model_id:
+        _require_model_edit_permission(request, model_id, strict=True)
+        return
+    if get_is_permissions(request)(PermissionConstants.SHARED_MODEL_CREATE, RoleConstants.ADMIN):
+        return
+    user = getattr(request, "user", None)
+    if user is None:
+        raise AppUnauthorizedFailed(403, _("No permission to access"))
+    from users.serializers.user import get_workspace_list_by_user
+
+    workspace_ids = [
+        str(workspace.get("id"))
+        for workspace in get_workspace_list_by_user(str(user.id))
+        if isinstance(workspace, dict) and workspace.get("id")
+    ]
+    for workspace_id in workspace_ids:
+        if get_is_permissions(request, workspace_id=workspace_id)(
+            PermissionConstants.MODEL_CREATE.get_workspace_permission(),
+            PermissionConstants.MODEL_CREATE.get_workspace_permission_workspace_manage_role(),
+            RoleConstants.WORKSPACE_MANAGE.get_workspace_role(),
+            RoleConstants.USER.get_workspace_role(),
+        ):
+            return
+    raise AppUnauthorizedFailed(403, _("No permission to access"))
 
 
 class Provide(APIView):
@@ -223,7 +253,7 @@ class Provide(APIView):
             if api_base and not credential.get("api_base"):
                 credential["api_base"] = api_base
             _validate_model_type(provider_handler, model_type)
-            _require_model_edit_permission(request, model_id)
+            _require_model_list_permission(request, model_id)
             credential = restore_model_credential(provider, model_type, model_id, credential, provider_handler)
             if credential.get("api_key"):
                 api_key = credential["api_key"]

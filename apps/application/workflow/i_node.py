@@ -7,6 +7,7 @@
 @desc:
 """
 
+import threading
 import time
 import traceback
 from enum import Enum
@@ -50,6 +51,8 @@ class INode:
         # 节点运行时产生的数据
         self.data = {}
         self._completed = False
+        # 与超时处理互斥，保证完成标记只被一方抢占
+        self._complete_lock = threading.Lock()
         # ---- 锚点构造,全项目唯一的拼接点 ----
 
     def anchor(self, *parts):
@@ -125,9 +128,10 @@ class INode:
         @param signal: 信号
         @return:
         """
-        if self._completed:
-            return
-        self._completed = True
+        with self._complete_lock:
+            if self._completed:
+                return
+            self._completed = True
         self.status = status
         if status == Status.FAIL:
             # 执行详情与异常分支下游统一从 exception_message 读取异常信息,需在分发下游节点前写入

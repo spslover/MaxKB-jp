@@ -86,7 +86,11 @@ class XunFeiTTSModelCredential(BaseForm, BaseModelCredential):
         return True
 
     def encryption_dict(self, model: Dict[str, object]):
-        return {**model, "spark_api_secret": super().encryption(model.get("spark_api_secret", ""))}
+        return {
+            **model,
+            "spark_api_key": super().encryption(model.get("spark_api_key", "")),
+            "spark_api_secret": super().encryption(model.get("spark_api_secret", "")),
+        }
 
     def get_model_params_setting_form(self, model_name):
         return XunFeiTTSModelGeneralParams()

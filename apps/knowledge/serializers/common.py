@@ -19,12 +19,13 @@ from common.db.sql_execute import update_execute
 from common.exception.app_exception import AppApiException
 from common.utils.common import get_file_content
 from common.utils.fork import Fork
-from django.db.models import QuerySet
+from django.db.models import Q, QuerySet
 from django.utils.translation import gettext_lazy as _
 from knowledge.models import (
     Document,
     DocumentResourceType,
     File,
+    FileSourceType,
     Knowledge,
     KnowledgeType,
     KnowledgeWorkflow,
@@ -215,7 +216,23 @@ def is_valid_uuid(s):
         return False
 
 
-def write_image(zip_path: str, image_list: List[str]):
+def write_image(
+    zip_path: str,
+    image_list: List[str],
+    *,
+    knowledge_id=None,
+    document_ids=None,
+    paragraph_ids=None,
+):
+    ownership = Q()
+    if knowledge_id:
+        ownership |= Q(source_type=FileSourceType.KNOWLEDGE, source_id=str(knowledge_id))
+    if document_ids:
+        ownership |= Q(source_type=FileSourceType.DOCUMENT, source_id__in=[str(item) for item in document_ids])
+    if paragraph_ids:
+        ownership |= Q(source_type=FileSourceType.PARAGRAPH, source_id__in=[str(item) for item in paragraph_ids])
+    if not ownership:
+        return
     for image in image_list:
         # Match (./oss/file/<id>) from both image syntax and regular links/HTML src
         src_match = re.search(r'\bsrc=["\'](\./oss/(?:file|image)/[^"\']+)["\']', image)
@@ -229,7 +246,7 @@ def write_image(zip_path: str, image_list: List[str]):
             continue
         if not is_valid_uuid(image_id):
             continue
-        file = QuerySet(File).filter(id=image_id).first()
+        file = QuerySet(File).filter(Q(id=image_id) & ownership).first()
         if file is None:
             continue
         zip_inner_path = os.path.join("oss", "file", image_id)

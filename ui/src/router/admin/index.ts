@@ -43,10 +43,14 @@ router.beforeEach(async (to, from) => {
   if (!notAuthRouteNameList.includes(to.name ? to.name.toString() : '')) {
     if (to.query && to.query.token) {
       auth.setToken(to.query.token.toString())
+      const { token: _token, ...query } = to.query
+      return { path: to.path, query, hash: to.hash, replace: true }
     }
     if (!auth.isAuthenticated) {
       auth.clearToken()
-      return { name: 'login', query: { redirect: to.fullPath, client: to.query.client, corpId: to.query.corpId, appId: to.query.appId } }
+      const { token: _token, ...redirectQuery } = to.query
+      const redirect = router.resolve({ path: to.path, query: redirectQuery, hash: to.hash }).fullPath
+      return { name: 'login', query: { redirect, client: to.query.client, corpId: to.query.corpId, appId: to.query.appId } }
     }
     if (!user.userInfo) {
       await auth.loadAuthBaseProfile()

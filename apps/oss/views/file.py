@@ -18,7 +18,7 @@ from common.result import result
 from knowledge.api.file import FileGetAPI, FileUploadAPI, GetUrlContentAPI
 from knowledge.models import FileSourceType
 from maxkb.const import CONFIG
-from oss.serializers.file import FileSerializer, get_url_content
+from oss.serializers.file import FileSerializer, authorize_file_upload, get_url_content
 
 
 FILE_AUTH_COOKIE = "mk_file_auth"
@@ -78,12 +78,15 @@ class FileView(APIView):
     def post(self, request: Request):
         source_id = request.data.get("source_id")
         source_type = request.data.get("source_type") or FileSourceType.TEMPORARY_120_MINUTE.value
-        # 聊天路径（/chat/...）或匿名会话下只能上传聊天文件，禁止将文件归属到
-        # Application/Knowledge 等其他受保护资源，无论调用者是否登录。
+        # 聊天路径（/chat/...）、匿名会话和非系统用户只能上传聊天文件，
+        # 禁止将文件归属到 Application/Knowledge 等其他受保护资源。
         is_chat_path = request.path.startswith(CONFIG.get_chat_path())
-        if request.user is None or is_chat_path:
+        is_system_user = request.user is not None and getattr(request.user, "type", None) == UserType.SYSTEM_USER
+        if not is_system_user or is_chat_path:
             if source_type != FileSourceType.CHAT.value:
                 raise AppUnauthorizedFailed(403, _("No permission"))
+        else:
+            authorize_file_upload(request, source_type, source_id)
         return result.success(
             FileSerializer(
                 data={

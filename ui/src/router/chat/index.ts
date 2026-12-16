@@ -42,7 +42,10 @@ chatRouter.beforeEach(async (to) => {
   if (callbackToken) {
     const { token, redirect, ...query } = to.query
     auth.setToken(callbackToken, scope)
-    if (typeof redirect === 'string' && redirect.startsWith('/')) return { path: redirect, query, replace: true }
+    if (typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')) {
+      const resolved = chatRouter.resolve(redirect)
+      return { path: resolved.path, query: { ...query, ...resolved.query }, hash: resolved.hash, replace: true }
+    }
     return scope === PORTAL_AUTH_SCOPE
       ? { name: 'portal-home', query, replace: true }
       : { name: 'chat-home', params: { accessToken: scope }, query, replace: true }

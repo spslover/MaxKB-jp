@@ -52,6 +52,7 @@ class VoteView(APIView):
                     "application_id": request.user.kwargs.get("application_id"),
                     "chat_id": chat_id,
                     "chat_record_id": chat_record_id,
+                    "chat_user_id": str(request.user.id),
                 }
             ).vote(request.data)
         )

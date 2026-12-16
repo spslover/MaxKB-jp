@@ -12,6 +12,7 @@ from typing import Dict, Iterator, List, Type
 
 from common.exception.app_exception import AppApiException, BadRequest400, NotFound404
 from common.utils.common import encryption
+from common.utils import url_validator
 from django.utils.translation import gettext_lazy as _
 from pydantic import BaseModel
 
@@ -240,12 +241,17 @@ class IModelProvider(ABC):
         if not api_base.lower().startswith(("http://", "https://")):
             # 仅允许 http/https，防止用户填入 file:/ftp: 等协议被服务端请求。
             return []
+        if not url_validator.is_safe_outbound_url(api_base):
+            # 阻止访问链路本地/云元数据等危险目标；内网与回环模型服务仍然允许。
+            return []
         candidates = [api_base + "/models"]
         if "/v1" not in api_base and "/compatible-mode/" not in api_base:
             candidates.insert(0, api_base + "/v1/models")
         for url in candidates:
             try:
-                response = requests.get(url, headers={"Authorization": f"Bearer {api_key}"}, timeout=15)
+                response = requests.get(
+                    url, headers={"Authorization": f"Bearer {api_key}"}, timeout=15, allow_redirects=False
+                )
                 if response.status_code != 200:
                     continue
                 data = response.json()

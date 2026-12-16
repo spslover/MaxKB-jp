@@ -114,8 +114,7 @@ def get_custom_func(source_type, source_id, tool, workspace_id, cancel_event):
         execution = ToolExecution()
 
         def _interrupt():
-            execution.cancelled.set()
-            execution.proc.terminate()
+            execution.cancel()
 
         result = None
         error = None

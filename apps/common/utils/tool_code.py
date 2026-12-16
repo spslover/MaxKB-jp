@@ -405,6 +405,8 @@ exec({dedent(code)!a})
             with suppress(Exception):
                 os.sched_setaffinity(0, set(random.sample(list(os.sched_getaffinity(0)), _process_limit_cpu_cores)))
 
+        if execution is not None and execution.cancelled.is_set():
+            raise ToolCancelledException("Tool execution cancelled")
         proc = subprocess.Popen(
             [sys.executable, execute_file],
             text=True,
@@ -415,6 +417,11 @@ exec({dedent(code)!a})
         )
         if execution is not None:
             execution.proc = proc
+            if execution.cancelled.is_set():
+                try:
+                    proc.terminate()
+                except ProcessLookupError:
+                    pass
         try:
             try:
                 stdout, stderr = proc.communicate(timeout=_process_limit_timeout_seconds)
@@ -447,6 +454,16 @@ class ToolExecution:
     def __init__(self):
         self.cancelled = threading.Event()
         self.proc = None
+
+    def cancel(self):
+        """线程安全地标记取消并终止已启动的子进程；子进程尚未创建时由 _exec 的启动前检查兜底。"""
+        self.cancelled.set()
+        proc = self.proc
+        if proc is not None:
+            try:
+                proc.terminate()
+            except ProcessLookupError:
+                pass
 
 
 @contextmanager

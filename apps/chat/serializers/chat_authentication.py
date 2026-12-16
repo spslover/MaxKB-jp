@@ -7,6 +7,8 @@
 @desc:
 """
 
+from uuid import UUID
+
 import uuid_utils.compat as uuid
 from django.core.cache import cache
 from django.db.models import QuerySet
@@ -39,12 +41,22 @@ class AnonymousAuthenticationSerializer(serializers.Serializer):
         token = request.META.get("HTTP_AUTHORIZATION")
         token_details = None
         try:
-            # 校验token
+            # 校验token：只有此前签发的匿名访客令牌可以沿用访客 ID，
+            # 已退出/过期的登录令牌和系统用户令牌不能借匿名认证恢复身份。
             if token is not None:
                 token_details = parse_token(token[7:])
         except Exception:
             pass
-        chat_user_id = token_details.id if token_details else str(uuid.uuid7())
+        chat_user_id = str(uuid.uuid7())
+        if (
+            token_details is not None
+            and getattr(token_details, "type", None) == AuthenticationType.CHAT_USER.value
+            and str(getattr(token_details, "login_type", "")).upper() == str(Operate.ANNOTATION_AUTH).upper()
+        ):
+            try:
+                chat_user_id = str(UUID(str(token_details.id)))
+            except (AttributeError, TypeError, ValueError):
+                pass
         _type = AuthenticationType.CHAT_USER
 
         access_token = self.data.get("access_token")

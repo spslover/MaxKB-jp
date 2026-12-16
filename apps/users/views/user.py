@@ -168,7 +168,7 @@ class UserList(APIView):
     )
     def get(self, request: Request):
         nick_name = request.query_params.get("nick_name", None)
-        return result.success(UserManageSerializer().get_all_user_list(nick_name))
+        return result.success(UserManageSerializer().get_all_user_list(nick_name, str(request.user.id)))
 
 
 class WorkspaceUserListView(APIView):

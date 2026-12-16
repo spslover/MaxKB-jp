@@ -86,7 +86,11 @@ class TencentSTTModelCredential(BaseForm, BaseModelCredential):
         return True
 
     def encryption_dict(self, model):
-        return {**model, "SecretKey": super().encryption(model.get("SecretKey", ""))}
+        return {
+            **model,
+            "SecretId": super().encryption(model.get("SecretId", "")),
+            "SecretKey": super().encryption(model.get("SecretKey", "")),
+        }
 
     SecretId = forms.PasswordInputField("SecretId", required=True)
     SecretKey = forms.PasswordInputField("SecretKey", required=True)

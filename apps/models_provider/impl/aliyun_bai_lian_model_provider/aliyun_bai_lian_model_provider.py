@@ -10,6 +10,7 @@
 import os
 
 
+from common.utils import url_validator
 from common.utils.common import get_file_content
 from models_provider.base_model_provider import (
     ModelProvideInfo,
@@ -365,6 +366,8 @@ class AliyunBaiLianModelProvider(IModelProvider):
         import dashscope
         from concurrent.futures import ThreadPoolExecutor
 
+        if api_base and not url_validator.is_safe_outbound_url(api_base):
+            return []
         page_size = 100
 
         def page_models(response):

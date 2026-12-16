@@ -172,6 +172,15 @@ class FolderSerializer(serializers.Serializer):
             name = instance.get("name")
 
             Folder = get_folder_type(self.data.get("source"))  # noqa
+            if Folder is None:
+                raise serializers.ValidationError(_("Folder does not exist"))
+            if parent_id != workspace_id:
+                if not QuerySet(Folder).filter(id=parent_id, workspace_id=workspace_id).exists():
+                    raise AppApiException(500, _("Parent folder does not exist"))
+                if not is_workspace_manage(self.data.get("user_id"), workspace_id) and not has_target_permission(
+                    workspace_id, self.data.get("source"), self.data.get("user_id"), parent_id
+                ):
+                    raise AppApiException(403, _("No permission for the target folder"))
             if QuerySet(Folder).filter(name=name, workspace_id=workspace_id, parent_id=parent_id).exists():
                 raise AppApiException(500, _("Folder name already exists"))
             # Folder 不能超过3层

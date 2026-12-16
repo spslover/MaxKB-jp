@@ -38,9 +38,17 @@ export function createConversationListStore(deps: ConversationListDeps) {
     isShared.value = share
     if (share && leftSideMode?.value === 'drawer') leftSideOpen.value = false
   }
+  // 每次发起列表加载递增，切换智能体后丢弃迟到响应，避免旧智能体会话覆盖新列表
+  let conversationsGeneration = 0
+  let conversationsLoading = false
   const loadConversations = async (page = 1) => {
+    // 加载更多与首屏/切换加载并发时放弃，避免把旧页拼到新列表
+    if (page > 1 && (conversationsLoading || initialLoading.value)) return
+    const generation = ++conversationsGeneration
+    conversationsLoading = true
     try {
       const response = await pageConversations(page, pageSize)
+      if (generation !== conversationsGeneration) return
       const records = response?.records || []
       conversations.value = page === 1 ? records : [...conversations.value, ...records]
       currentPage.value = page
@@ -48,12 +56,15 @@ export function createConversationListStore(deps: ConversationListDeps) {
     } catch {
       // 部分模式可能不提供历史接口，加载失败时保留现有列表和分页状态。
     } finally {
-      initialLoading.value = false
+      if (generation === conversationsGeneration) {
+        conversationsLoading = false
+        initialLoading.value = false
+      }
     }
   }
 
   const loadMore = async () => {
-    if (!hasMore.value) return
+    if (!hasMore.value || conversationsLoading || initialLoading.value) return
     await loadConversations(currentPage.value + 1)
   }
 

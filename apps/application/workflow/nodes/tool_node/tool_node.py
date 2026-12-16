@@ -138,9 +138,7 @@ class ToolNode(INode):
 
     def cancel(self):
         super().cancel()
-        self._execution.cancelled.set()
-        if self._execution.proc:
-            self._execution.proc.terminate()
+        self._execution.cancel()
 
     def write(self, message: Content):
         """is_result 关闭时不向用户输出正文"""

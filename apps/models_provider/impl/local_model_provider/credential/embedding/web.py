@@ -33,6 +33,7 @@ class LocalEmbeddingCredential(BaseForm, BaseModelCredential):
         res = requests.post(
             f"{CONFIG.get('LOCAL_MODEL_PROTOCOL')}://{bind}{prefix}/api/model/validate",
             json={"model_name": model_name, "model_type": model_type, "model_credential": model_credential},
+            timeout=30,
         )
         result = res.json()
         if result.get("code", 500) == 200:

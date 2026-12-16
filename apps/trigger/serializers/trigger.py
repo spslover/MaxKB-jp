@@ -369,7 +369,7 @@ class TriggerSerializer(serializers.Serializer):
 
         trigger_tasks = valid_data.get("trigger_task")
         if trigger_tasks:
-            is_active_map = self.batch_get_source_active_status(trigger_tasks)
+            is_active_map = self.batch_get_source_active_status(trigger_tasks, self.data.get("workspace_id"))
 
             trigger_task_models = [
                 TriggerTask(
@@ -393,7 +393,7 @@ class TriggerSerializer(serializers.Serializer):
         return TriggerResponse(trigger_model).data
 
     @staticmethod
-    def batch_get_source_active_status(trigger_tasks: list) -> Dict[tuple, bool]:
+    def batch_get_source_active_status(trigger_tasks: list, workspace_id: str = None) -> Dict[tuple, bool]:
         """
         批量查询所有 source 的 is_active 状态
         返回: {(source_type, source_id): is_active}
@@ -403,14 +403,16 @@ class TriggerSerializer(serializers.Serializer):
             TriggerTaskTypeChoices.TOOL: (Tool, "is_active"),
         }
         source_ids_by_type = {}
+        expected_keys = set()
 
         for task_data in trigger_tasks:
             source_type = task_data.get("source_type")
-            source_id = task_data.get("source_id")
+            source_id = str(task_data.get("source_id"))
 
             if source_type not in config:
                 raise AppApiException(500, _("Error source type"))
 
+            expected_keys.add((source_type, source_id))
             if source_type not in source_ids_by_type:
                 source_ids_by_type[source_type] = []
             source_ids_by_type[source_type].append(source_id)
@@ -418,10 +420,16 @@ class TriggerSerializer(serializers.Serializer):
         is_active_map = {}
         for source_type, source_ids in source_ids_by_type.items():
             source_model, field = config[source_type]
-            source_query_set = QuerySet(source_model).filter(id__in=source_ids).values("id", field)
+            source_query_set = QuerySet(source_model).filter(id__in=source_ids)
+            if workspace_id:
+                source_query_set = source_query_set.filter(workspace_id=workspace_id)
+            source_query_set = source_query_set.values("id", field)
 
             for source in source_query_set:
                 is_active_map[(source_type, str(source["id"]))] = source[field]
+
+        if expected_keys - set(is_active_map.keys()):
+            raise AppApiException(500, _("Source does not exist or is not accessible"))
 
         return is_active_map
 
@@ -478,18 +486,18 @@ class TriggerSerializer(serializers.Serializer):
                 BatchActiveSerializer(data=instance).is_valid(model=Trigger, raise_exception=True)
                 self.is_valid(raise_exception=True)
             workspace_id = self.data.get("workspace_id")
-            trigger_id_list = instance.get("id_list")
+            trigger_id_list = [str(trigger_id) for trigger_id in instance.get("id_list")]
             is_active = instance.get("is_active")
-            Trigger.objects.filter(workspace_id=workspace_id, id__in=trigger_id_list, is_active=not is_active).update(
-                is_active=is_active
-            )
-            if is_active:
-                for trigger_id in trigger_id_list:
-                    trigger = QuerySet(Trigger).filter(id=trigger_id).first()
+            triggers = list(QuerySet(Trigger).filter(workspace_id=workspace_id, id__in=trigger_id_list))
+            if len(triggers) != len(set(trigger_id_list)):
+                raise AppApiException(500, _("Trigger id does not exist"))
+            Trigger.objects.filter(
+                workspace_id=workspace_id, id__in=[trigger.id for trigger in triggers], is_active=not is_active
+            ).update(is_active=is_active)
+            for trigger in triggers:
+                if is_active:
                     deploy(TriggerModelSerializer(trigger).data, **{})
-            else:
-                for trigger_id in trigger_id_list:
-                    trigger = QuerySet(Trigger).filter(id=trigger_id).first()
+                else:
                     undeploy(TriggerModelSerializer(trigger).data, **{})
 
             return True
@@ -539,7 +547,7 @@ class TriggerOperateSerializer(serializers.Serializer):
             if not trigger_tasks:
                 raise serializers.ValidationError(_("Trigger must have at least one task"))
 
-            is_active_map = TriggerSerializer.batch_get_source_active_status(trigger_tasks)
+            is_active_map = TriggerSerializer.batch_get_source_active_status(trigger_tasks, workspace_id)
 
             trigger_task_model_list = [
                 TriggerTask(

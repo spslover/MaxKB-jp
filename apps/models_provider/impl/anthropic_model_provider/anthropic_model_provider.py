@@ -11,6 +11,7 @@ import os
 
 import requests
 
+from common.utils import url_validator
 from common.utils.common import get_file_content
 from models_provider.base_model_provider import (
     IModelProvider,
@@ -59,7 +60,7 @@ class AnthropicModelProvider(IModelProvider):
         """Anthropic 专有协议：GET {base}/v1/models，鉴权用 x-api-key 头。"""
         api_key = api_key or self._credential_api_key(credential)
         api_base = (api_base or self.get_dynamic_default_api_base() or "").strip().rstrip("/")
-        if not api_base:
+        if not api_base or not url_validator.is_safe_outbound_url(api_base):
             return []
         url = api_base + ("/models" if api_base.endswith("/v1") else "/v1/models")
         try:
@@ -67,6 +68,7 @@ class AnthropicModelProvider(IModelProvider):
                 url,
                 headers={"x-api-key": api_key, "anthropic-version": "2023-06-01"},
                 timeout=15,
+                allow_redirects=False,
             )
             if response.status_code != 200:
                 return []

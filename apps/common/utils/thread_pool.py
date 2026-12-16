@@ -7,31 +7,25 @@
 @desc:    线程层"业务完成 vs 取消"并发等待工具
 """
 
-from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
-
 from django.db import close_old_connections
 
 
 def await_complete_or_cancel(done_event, cancel_event, on_cancel):
     """
-    线程层并发等待"业务完成(done_event)"与"取消信号(cancel_event)"任一先到
-    :parma done_event: 完成事件
+    等待"业务完成(done_event)"与"取消信号(cancel_event)"任一先到。
+    不使用线程池执行器阻塞等待，避免每次成功调用都遗留一个等待线程。
+    :param done_event: 完成事件
     :param cancel_event: 中断事件
     :param on_cancel: 对应的取消函数
-    :return:是否取消
+    :return: 是否取消
     """
-
-    ex = ThreadPoolExecutor(max_workers=2)
-    try:
-        f_done = ex.submit(done_event.wait)
-        f_cancel = ex.submit(cancel_event.wait)
-        wait({f_done, f_cancel}, return_when=FIRST_COMPLETED)
-    finally:
-        ex.shutdown(wait=False)
-    if cancel_event.is_set():
-        on_cancel()
-        return True
-    return False
+    while True:
+        if cancel_event.is_set():
+            on_cancel()
+            return True
+        if done_event.is_set():
+            return False
+        cancel_event.wait(0.05)
 
 
 def run_db_task(fn, *args, **kwargs):

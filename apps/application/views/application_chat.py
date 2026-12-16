@@ -7,6 +7,8 @@
 @desc:
 """
 
+from uuid import UUID
+
 from django.db.models import QuerySet
 from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import extend_schema
@@ -18,7 +20,7 @@ from application.api.application_chat import (
     ApplicationChatQueryPageAPI,
     ApplicationChatExportAPI,
 )
-from application.models import ChatUserType, Application, ChatSourceChoices
+from application.models import Chat, ChatRecord, ChatUserType, Application, ChatSourceChoices
 from application.serializers.application_chat import ApplicationChatQuerySerializers
 from chat.api.chat_api import (
     ChatAPI,
@@ -33,6 +35,7 @@ from common.auth.authentication import has_permissions
 from common.auth.constants.permission_constants import PermissionConstants
 from common.auth.constants.role_constants import RoleConstants
 from common.bus import emit
+from common.exception.app_exception import AppApiException
 from common.log.log import _get_ip_address
 from common.result import result
 from common.utils.common import query_params_to_single_dict
@@ -214,8 +217,19 @@ class CancelWorkflowView(APIView):
         RoleConstants.WORKSPACE_MANAGE.get_workspace_role(),
     )
     def post(self, request: Request, workspace_id: str, application_id: str, chat_id: str):
-        emit("cancel_chat", {"chat_id": str(chat_id)})
-        return result.success({"status": "cancelled", "chat_id": chat_id})
+        try:
+            chat_uuid = UUID(str(chat_id))
+        except (TypeError, ValueError):
+            raise AppApiException(500, _("Conversation does not exist"))
+        if not QuerySet(Chat).filter(
+            id=chat_uuid,
+            application_id=application_id,
+            application__workspace_id=workspace_id,
+            chat_user_id=str(request.user.id),
+        ).exists():
+            raise AppApiException(500, _("Conversation does not exist"))
+        emit("cancel_chat", {"chat_id": str(chat_uuid)})
+        return result.success({"status": "cancelled", "chat_id": str(chat_uuid)})
 
 
 class ResumeStreamView(APIView):
@@ -234,7 +248,20 @@ class ResumeStreamView(APIView):
         RoleConstants.WORKSPACE_MANAGE.get_workspace_role(),
     )
     def post(self, request: Request, workspace_id: str, application_id: str, chat_id: str, chat_record_id: str):
-        return ResumeSerializers(data={"chat_id": chat_id, "chat_record_id": chat_record_id}).resume(request)
+        try:
+            chat_uuid = UUID(str(chat_id))
+            chat_record_uuid = UUID(str(chat_record_id))
+        except (TypeError, ValueError):
+            raise AppApiException(500, _("Conversation does not exist"))
+        if not QuerySet(ChatRecord).filter(
+            id=chat_record_uuid,
+            chat_id=chat_uuid,
+            chat__application_id=application_id,
+            chat__application__workspace_id=workspace_id,
+            chat__chat_user_id=str(request.user.id),
+        ).exists():
+            raise AppApiException(500, _("Conversation does not exist"))
+        return ResumeSerializers(data={"chat_id": str(chat_uuid), "chat_record_id": str(chat_record_uuid)}).resume(request)
 
 
 class DebugHistoricalConversation(APIView):

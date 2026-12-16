@@ -48,7 +48,7 @@ export function useAdminLoginService(): LoginService {
 
   const getRedirectRoute = (): RouteLocationRaw => {
     const { redirect } = route.query
-    if (typeof redirect === 'string' && redirect.startsWith('/')) return redirect
+    if (typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')) return redirect
     return { name: 'workspace-home', params: { workspaceId: 'default' } }
   }
 

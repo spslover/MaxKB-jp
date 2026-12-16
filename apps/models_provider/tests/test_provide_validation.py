@@ -130,11 +130,12 @@ class ProvideParameterValidationTests(SimpleTestCase):
             {"field": "api_key", "label": "API Key", "required": True},
         ]
         request = SimpleNamespace(
+            auth=system_auth(roles={"ADMIN"}),
             data={
                 "provider": "test_provider",
                 "model_type": "EMBEDDING",
                 "credential": {"api_base": " ", "api_key": ""},
-            }
+            },
         )
 
         with patch("models_provider.views.provide.ModelProvideConstants", {"test_provider": provider}):
@@ -154,11 +155,12 @@ class ProvideParameterValidationTests(SimpleTestCase):
         ]
         provider.get_model_list.return_value = [{"name": "text-embedding-3-small"}]
         request = SimpleNamespace(
+            auth=system_auth(roles={"ADMIN"}),
             data={
                 "provider": "test_provider",
                 "model_type": "EMBEDDING",
                 "credential": {"api_base": "https://api.example.com/v1", "api_key": "secret"},
-            }
+            },
         )
 
         with (
@@ -508,3 +510,81 @@ class ProvideModelListCredentialTests(TestCase):
         queried_credential = provider.get_model_list.call_args.kwargs["credential"]
         self.assertEqual("sk-li***************et", queried_credential["api_key"])
         self.assertEqual("https://attacker.example.com", queried_credential["base_url"])
+
+class ProvideModelListPermissionTests(TestCase):
+    def _provider(self):
+        provider = MagicMock()
+        provider.get_model_type_list.return_value = [{"value": "LLM"}]
+        provider.get_model_credential.return_value.to_form_list.return_value = [
+            {"field": "api_key", "label": "API Key", "required": True},
+        ]
+        provider.get_model_list.return_value = [{"name": "gpt-4o"}]
+        return provider
+
+    def test_model_list_post_rejects_invalid_model_id_without_querying(self):
+        provider = self._provider()
+        request = SimpleNamespace(
+            auth=system_auth(PermissionConstants.SHARED_MODEL_EDIT),
+            data={
+                "model_id": "not-a-uuid",
+                "provider": "test_provider",
+                "model_type": "LLM",
+                "credential": {"api_key": "secret"},
+            },
+        )
+
+        with patch("models_provider.views.provide.ModelProvideConstants", {"test_provider": provider}):
+            with self.assertRaises(AppUnauthorizedFailed):
+                Provide.ModelList().post(request)
+
+        provider.get_model_list.assert_not_called()
+
+    def test_model_list_post_requires_model_create_permission(self):
+        provider = self._provider()
+        request = SimpleNamespace(
+            auth=Auth(roles=set(), permissions={}),
+            user=SimpleNamespace(id="user-1"),
+            data={
+                "provider": "test_provider",
+                "model_type": "LLM",
+                "credential": {"api_key": "secret"},
+            },
+        )
+
+        with (
+            patch("models_provider.views.provide.ModelProvideConstants", {"test_provider": provider}),
+            patch("users.serializers.user.get_workspace_list_by_user", return_value=[{"id": "default"}]),
+        ):
+            with self.assertRaises(AppUnauthorizedFailed):
+                Provide.ModelList().post(request)
+
+        provider.get_model_list.assert_not_called()
+
+    def test_model_list_post_allows_workspace_model_creator(self):
+        provider = self._provider()
+        resolved = PermissionConstants.MODEL_CREATE.get_workspace_permission()(
+            None, {"workspace_id": "default"}
+        )
+        auth = Auth(
+            roles=set(),
+            permissions={resolved.get_resource_permission_key(resolved.resource_id): resolved.bit()},
+        )
+        request = SimpleNamespace(
+            auth=auth,
+            user=SimpleNamespace(id="user-1"),
+            data={
+                "provider": "test_provider",
+                "model_type": "LLM",
+                "credential": {"api_key": "secret"},
+            },
+        )
+
+        with (
+            patch("models_provider.views.provide.ModelProvideConstants", {"test_provider": provider}),
+            patch("users.serializers.user.get_workspace_list_by_user", return_value=[{"id": "default"}]),
+            patch("models_provider.views.provide.cache_base_model_list"),
+        ):
+            response = Provide.ModelList().post(request)
+
+        self.assertEqual(200, response.status_code)
+        provider.get_model_list.assert_called_once()

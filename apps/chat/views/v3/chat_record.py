@@ -51,7 +51,12 @@ class VoteView(APIView):
     def put(self, request: Request, application_id: str, chat_id: str, chat_record_id: str):
         return result.success(
             VoteSerializer(
-                data={"application_id": application_id, "chat_id": chat_id, "chat_record_id": chat_record_id}
+                data={
+                    "application_id": application_id,
+                    "chat_id": chat_id,
+                    "chat_record_id": chat_record_id,
+                    "chat_user_id": str(request.user.id),
+                }
             ).vote(request.data)
         )
 

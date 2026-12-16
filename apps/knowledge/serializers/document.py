@@ -917,8 +917,15 @@ class DocumentSerializers(serializers.Serializer):
             with TemporaryDirectory() as tempdir:
                 knowledge_file = os.path.join(tempdir, "document.xlsx")
                 workbook.save(knowledge_file)
+                paragraph_ids = [paragraph.get("id") for paragraph in paragraph_list]
                 for r in res:
-                    write_image(tempdir, r)
+                    write_image(
+                        tempdir,
+                        r,
+                        knowledge_id=self.data.get("knowledge_id"),
+                        document_ids=[self.data.get("document_id")],
+                        paragraph_ids=paragraph_ids,
+                    )
                 zip_dir(tempdir, zip_buffer)
             response.write(zip_buffer.getvalue())
             return response
@@ -1183,7 +1190,11 @@ class DocumentSerializers(serializers.Serializer):
 
         def is_valid(self, *, raise_exception=False):
             super().is_valid(raise_exception=True)
-            if not QuerySet(Knowledge).filter(id=self.data.get("knowledge_id")).exists():
+            query_set = QuerySet(Knowledge).filter(id=self.data.get("knowledge_id"))
+            workspace_id = self.data.get("workspace_id")
+            if workspace_id:
+                query_set = query_set.filter(workspace_id=workspace_id)
+            if not query_set.exists():
                 raise AppApiException(10000, _("knowledge id not exist"))
             return True
 
@@ -2044,8 +2055,15 @@ class DocumentSerializers(serializers.Serializer):
                 safe_name = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", knowledge.name).strip(" .") or "knowledge"
                 knowledge_file = os.path.join(tempdir, f"{safe_name}.xlsx")
                 workbook.save(knowledge_file)
+                paragraph_ids = [paragraph.get("id") for paragraph in paragraph_list]
                 for r in res:
-                    write_image(tempdir, r)
+                    write_image(
+                        tempdir,
+                        r,
+                        knowledge_id=self.data.get("knowledge_id"),
+                        document_ids=document_ids,
+                        paragraph_ids=paragraph_ids,
+                    )
                 zip_dir(tempdir, zip_buffer)
             response.write(zip_buffer.getvalue())
             return response

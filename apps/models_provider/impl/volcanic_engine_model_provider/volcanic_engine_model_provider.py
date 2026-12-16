@@ -169,7 +169,7 @@ model_info_manage = (
     .append_default_model_info(model_info_list[1])
     .append_default_model_info(model_info_list[2])
     .append_model_info_list(model_info_stt_list)
-    .append_default_model_info(model_info_stt_list[1])
+    .append_default_model_info(model_info_stt_list[0])
     .append_model_info_list(model_info_tts_list)
     .append_default_model_info(model_info_tts_list[0])
     .append_model_info_list(model_info_embedding_list)

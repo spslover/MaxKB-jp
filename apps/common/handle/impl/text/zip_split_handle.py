@@ -21,6 +21,7 @@ from knowledge.models import File
 
 from common.handle.base_split_handle import BaseSplitHandle
 from common.handle.impl.text.csv_split_handle import CsvSplitHandle
+from common.utils.archive import validate_zip_limits
 from common.handle.impl.text.doc_split_handle import DocSplitHandle
 from common.handle.impl.text.html_split_handle import HTMLSplitHandle
 from common.handle.impl.text.pdf_split_handle import PdfSplitHandle
@@ -154,6 +155,7 @@ class ZipSplitHandle(BaseSplitHandle):
         result = []
         # 打开zip文件
         with zipfile.ZipFile(bytes_io, "r") as zip_ref:
+            validate_zip_limits(zip_ref)
             # 获取压缩包中的文件名列表
             files = zip_ref.namelist()
             # 读取压缩包中的文件内容
@@ -203,6 +205,7 @@ class ZipSplitHandle(BaseSplitHandle):
         content_handles = split_handles if content_handles is None else content_handles
 
         with zipfile.ZipFile(bytes_io, "r") as zip_ref:
+            validate_zip_limits(zip_ref)
             files = zip_ref.namelist()
             file_content_list = []
             for inner_name in files:

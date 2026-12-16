@@ -69,6 +69,7 @@ class PortalCategoryOptionView(APIView):
         responses=PortalCategoryAPI.Options.get_response(),
         tags=[_("Portal")],  # type: ignore
     )
+    @has_permissions(PermissionConstants.PORTAL_READ, RoleConstants.ADMIN)
     def get(self, request: Request):
         return result.success(PortalCategoryOptionSerializer().list())
 

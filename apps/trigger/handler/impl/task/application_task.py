@@ -21,7 +21,7 @@ from chat.serializers.chat import ChatSerializers
 from common.utils.logger import maxkb_logger
 from knowledge.models.knowledge_action import State
 from trigger.handler.base_task import BaseTriggerTask
-from trigger.models import TaskRecord, TriggerTask
+from trigger.models import TaskRecord, Trigger, TriggerTask
 
 
 def get_reference(fields, obj):
@@ -211,8 +211,19 @@ class ApplicationTask(BaseTriggerTask):
         task_record_id = uuid.uuid7()
         start_time = time.time()
         try:
+            workspace_id = (
+                QuerySet(Trigger)
+                .filter(id=trigger_task.get("trigger"))
+                .values_list("workspace_id", flat=True)
+                .first()
+            )
+            if not workspace_id:
+                return
             application = (
-                QuerySet(Application).filter(id=trigger_task.get("source_id")).only("type", "work_flow").first()
+                QuerySet(Application)
+                .filter(id=trigger_task.get("source_id"), workspace_id=workspace_id)
+                .only("type", "work_flow")
+                .first()
             )
             if application is None:
                 QuerySet(TriggerTask).filter(id=trigger_task.get("id")).delete()

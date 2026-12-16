@@ -314,6 +314,9 @@ class UserProfileSerializer(serializers.Serializer):
             role_info = [{"role_id": str(role.id), "role_name": role.role_name} for role in roles]
 
         login_source = source or user.source
+        # 本地登录参数不应覆盖第三方账号的来源，避免错误开放本地改密入口
+        if _is_local_source(login_source) and user.source and not _is_local_source(user.source):
+            login_source = user.source
         can_change_password = _is_local_source(login_source)
         return {
             "id": user.id,
@@ -875,8 +878,26 @@ class UserManageSerializer(serializers.Serializer):
             ).delete()
             return True
 
-    def get_all_user_list(self, nick_name=None):
+    def get_all_user_list(self, nick_name=None, user_id=None):
         query_set = User.objects.all()
+        workspace_user_role_mapping_model = DatabaseModelManage.get_model("workspace_user_role_mapping")
+        if workspace_user_role_mapping_model and user_id:
+            # 系统管理员保留全量用户选项；其他用户仅返回与其同属至少一个可访问工作空间的用户
+            is_admin = User.objects.filter(id=user_id, role=RoleConstants.ADMIN.name).exists()
+            if not is_admin:
+                workspace_ids = [
+                    workspace.get("id")
+                    for workspace in get_workspace_list_by_user(user_id)
+                    if isinstance(workspace, dict) and workspace.get("id")
+                ]
+                if workspace_ids:
+                    query_set = query_set.filter(
+                        id__in=workspace_user_role_mapping_model.objects.filter(
+                            workspace_id__in=workspace_ids
+                        ).values("user_id")
+                    )
+                else:
+                    query_set = User.objects.none()
         if nick_name:
             query_set = query_set.filter(nick_name__contains=nick_name)
         users = query_set.values("id", "nick_name", "username")[:200]

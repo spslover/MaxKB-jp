@@ -11,6 +11,7 @@ import os
 
 import requests
 
+from common.utils import url_validator
 from common.utils.common import get_file_content
 from models_provider.base_model_provider import (
     IModelProvider,
@@ -146,13 +147,14 @@ class GeminiModelProvider(IModelProvider):
         """Gemini 原生 /v1beta/models 返回 supportedGenerationMethods，可精确判型；失败时回退框架默认。"""
         api_key = api_key or self._credential_api_key(credential)
         base = (api_base or self.get_dynamic_default_api_base() or "").strip().rstrip("/")
-        if not base:
+        if not base or not url_validator.is_safe_outbound_url(base):
             return None
         try:
             response = requests.get(
                 base + "/v1beta/models",
                 headers={"x-goog-api-key": api_key},
                 timeout=15,
+                allow_redirects=False,
             )
             if response.status_code != 200:
                 return None
@@ -184,11 +186,13 @@ class GeminiModelProvider(IModelProvider):
         """Gemini OpenAI 兼容端点：GET {base}/v1beta/openai/models，Bearer 鉴权。"""
         api_key = api_key or self._credential_api_key(credential)
         api_base = (api_base or self.get_dynamic_default_api_base() or "").strip().rstrip("/")
-        if not api_base:
+        if not api_base or not url_validator.is_safe_outbound_url(api_base):
             return []
         url = api_base + "/v1beta/openai/models"
         try:
-            response = requests.get(url, headers={"Authorization": f"Bearer {api_key}"}, timeout=15)
+            response = requests.get(
+                url, headers={"Authorization": f"Bearer {api_key}"}, timeout=15, allow_redirects=False
+            )
             if response.status_code != 200:
                 return []
             data = response.json().get("data") or []

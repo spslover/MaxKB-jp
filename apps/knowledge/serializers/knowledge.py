@@ -25,6 +25,7 @@ from common.db.sql_execute import select_list
 from common.event.listener_manage import ListenerManagement
 from common.exception.app_exception import AppApiException
 from common.field.common import UploadedFileField
+from common.utils.archive import validate_zip_limits
 from common.utils.common import bulk_create_in_batches, get_file_content, parse_image, post
 from common.utils.workflow_reference import get_exportable_tools
 from common.utils.logger import maxkb_logger
@@ -696,8 +697,21 @@ class KnowledgeSerializer(serializers.Serializer):
             with TemporaryDirectory() as tempdir:
                 knowledge_file = os.path.join(tempdir, "knowledge.xlsx")
                 workbook.save(knowledge_file)
+                knowledge_id = self.data.get("knowledge_id")
+                document_ids = list(
+                    QuerySet(Document).filter(knowledge_id=knowledge_id).values_list("id", flat=True)
+                )
+                paragraph_ids = list(
+                    QuerySet(Paragraph).filter(knowledge_id=knowledge_id).values_list("id", flat=True)
+                )
                 for paragraph in paragraph_list:
-                    write_image(tempdir, parse_image(paragraph["content"]))
+                    write_image(
+                        tempdir,
+                        parse_image(paragraph["content"]),
+                        knowledge_id=knowledge_id,
+                        document_ids=document_ids,
+                        paragraph_ids=paragraph_ids,
+                    )
                 zip_dir(tempdir, zip_buffer)
             response.write(zip_buffer.getvalue())
             return response
@@ -1006,6 +1020,10 @@ class KnowledgeSerializer(serializers.Serializer):
                 zf = zipfile.ZipFile(file)
             except zipfile.BadZipFile:
                 raise AppApiException(500, _("Not a valid zip file"))
+            try:
+                validate_zip_limits(zf)
+            except ValueError as exc:
+                raise AppApiException(500, _("Not a valid KB export file: {error}").format(error=str(exc))) from exc
 
             namelist = zf.namelist()
             namelist_set = set(namelist)

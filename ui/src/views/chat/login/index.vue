@@ -104,7 +104,7 @@ const getLarkRedirectUri = () => {
 // 登录成功后回到守卫记录的原地址，没有时进入当前场景首页
 const getRedirectRoute = (): RouteLocationRaw => {
   const { redirect } = route.query
-  if (typeof redirect === 'string' && redirect.startsWith('/')) return redirect
+  if (typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')) return redirect
   if (auth.accessToken) return { name: 'chat-home', params: { accessToken: auth.accessToken } }
   return { name: 'portal-home' }
 }

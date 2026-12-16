@@ -14,6 +14,7 @@ from django.db.models import QuerySet
 from django.utils.translation import gettext as _
 from rest_framework.exceptions import ValidationError
 
+from common.utils.archive import ArchiveLimitError, validate_zip_limits
 from knowledge.models import (
     Document,
     DocumentResourceType,
@@ -303,6 +304,10 @@ def _ids(rows):
 
 def validate_archive(data, archive):
     """Validate all cross-resource references before creating any destination records."""
+    try:
+        validate_zip_limits(archive)
+    except ArchiveLimitError as exc:
+        raise ValidationError(_("Invalid knowledge archive files.")) from exc
     if not isinstance(data, dict):
         raise ValidationError(_("Invalid knowledge archive metadata."))
     meta = data.get("meta", {})
@@ -355,6 +360,7 @@ def validate_archive(data, archive):
             and row["meta"].get("image_file_id") not in indexes["files"]
         ):
             raise ValidationError(_("Image document has no image file."))
+    archive_paths = []
     for row in indexes["files"].values():
         if not isinstance(row.get("file_name"), str) or not isinstance(row.get("meta", {}), dict):
             raise ValidationError(_("Invalid file metadata."))
@@ -367,6 +373,9 @@ def validate_archive(data, archive):
         path = row.get("zip_path")
         if not isinstance(path, str) or path not in archive.namelist() or archive.getinfo(path).is_dir():
             raise ValidationError(_("An archive file is missing."))
+        archive_paths.append(path)
+    if len(archive_paths) != len(set(archive_paths)):
+        raise ValidationError(_("Duplicate archive file path."))
     if not _file_ids({key: value for key, value in resources.items() if key != "files"}).issubset(indexes["files"]):
         raise ValidationError(_("Unknown file reference in knowledge content."))
     if not _file_ids(meta).issubset(indexes["files"]):

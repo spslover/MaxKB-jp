@@ -26,6 +26,7 @@ from requests.exceptions import ReadTimeout
 
 from common.config.tokenizer_manage_config import TokenizerManage
 from common.utils.logger import maxkb_logger
+from maxkb.const import VERSION
 
 
 def custom_get_token_ids(text: str):
@@ -100,7 +101,7 @@ class BaseChatOpenAI(ChatOpenAI):
 
     def __init__(self, **data):
         default_headers = dict(data.get("default_headers") or {})
-        default_headers["User-Agent"] = "MaxKB"
+        default_headers["User-Agent"] = f"MaxKB/{VERSION}"
         data["default_headers"] = default_headers
         super().__init__(**data)
 

@@ -53,11 +53,15 @@ export function createMessageListStore(deps: MessageListDeps) {
   const pageSize = 30
   const currentPage = ref(1)
   const hasMore = ref(false)
+  // 每次切换会话递增，丢弃迟到的分页响应，避免旧会话消息覆盖当前列表
+  let messagesGeneration = 0
 
   const loadMessages = async (cid: string, page = 1) => {
+    const generation = messagesGeneration
     loading.value = true
     try {
       const res = await pageRecords(cid, page, pageSize)
+      if (generation !== messagesGeneration) return false
       const records = (res?.records || []).reverse()
       const result = records.flatMap((record): ChatMessage[] => [
         { role: 'USER', content: [record.question], id: record.id + '_USER' },
@@ -77,17 +81,20 @@ export function createMessageListStore(deps: MessageListDeps) {
       // 静默处理
       return false
     } finally {
-      loading.value = false
+      if (generation === messagesGeneration) loading.value = false
     }
   }
 
   const loadMore = async (): Promise<boolean> => {
+    if (!hasMore.value || loading.value) return false
     const cid = getChatId()
-    if (!hasMore.value || loading.value || !cid) return false
+    if (!cid) return false
     return loadMessages(cid, currentPage.value + 1)
   }
 
   const resetMessages = () => {
+    messagesGeneration++
+    loading.value = false
     messages.value = []
     currentPage.value = 1
     hasMore.value = false
@@ -146,17 +153,21 @@ export function createMessageListStore(deps: MessageListDeps) {
   // ── 流生命周期 + 进度订阅 ────────────────────────────
   let currentStream: ConversationStream | null = null
   let streamVersion = 0
+  let streamChatId = ''
   const closeStream = () => {
+    const wasActive = streamLoading.value || currentStream !== null
+    // 使尚未返回或尚未完成的旧流请求失效，防止切换会话后迟到响应污染新会话
+    streamVersion++
     progressContent.value = null
+    streamChatId = ''
+    streamLoading.value = false
+    streamingMessage.value = null
     if (currentStream) {
       // 主动取消的流不会回调 onComplete,需在此复位对话加载
       currentStream.cancel()
       currentStream = null
-      streamLoading.value = false
-      streamingMessage.value = null
-      return true
     }
-    return false
+    return wasActive
   }
 
   const progressListeners = new Set<() => void>()
@@ -176,12 +187,14 @@ export function createMessageListStore(deps: MessageListDeps) {
   // onNext 逐段回调,onComplete(e?) 结束回调:e 为空表示正常结束,有值表示失败
   const runStream = (
     target: ChatMessage | null,
+    chatId: string,
     request: () => Promise<Response>,
     onNext: (chunk: StreamChunk) => void,
     onComplete: (e?: unknown) => void,
   ) => {
     closeStream()
     const version = ++streamVersion
+    streamChatId = chatId
     streamLoading.value = true
     streamingMessage.value = target
     request()
@@ -191,11 +204,14 @@ export function createMessageListStore(deps: MessageListDeps) {
         currentStream = new ConversationStream(
           response,
           (chunk: StreamChunk) => {
+            if (version !== streamVersion) return
             onNext(chunk)
             emitProgress()
           },
           (e) => {
+            if (version !== streamVersion) return
             currentStream = null
+            streamChatId = ''
             streamLoading.value = false
             streamingMessage.value = null
             progressContent.value = null
@@ -206,6 +222,7 @@ export function createMessageListStore(deps: MessageListDeps) {
       })
       .catch((e) => {
         if (version !== streamVersion) return
+        streamChatId = ''
         streamLoading.value = false
         streamingMessage.value = null
         progressContent.value = null
@@ -286,6 +303,7 @@ export function createMessageListStore(deps: MessageListDeps) {
     const speech = startSpeech(target)
     runStream(
       target,
+      cid,
       () => chatMessage(cid, payload),
       (chunk) => {
         if (chunk?.chat_record_id && !target.recordId) target.recordId = chunk.chat_record_id
@@ -320,15 +338,14 @@ export function createMessageListStore(deps: MessageListDeps) {
 
   // 优雅停止:仅通知后端取消,本地流继续读到 [DONE] 自行结束
   const stop = () => {
-    const cid = getChatId()
-    if (!currentStream || !cid) return
-    cancelApi(cid).catch(() => {})
+    if (!currentStream || !streamChatId) return
+    cancelApi(streamChatId).catch(() => {})
   }
   // 硬取消:卸载/离开时断开本地流并通知后端
   const cancel = () => {
     stopSpeech()
-    const cid = getChatId()
-    if (closeStream() && cid) cancelApi(cid).catch(() => {})
+    const activeChatId = streamChatId
+    if (closeStream() && activeChatId) cancelApi(activeChatId).catch(() => {})
   }
 
   // ── 切换会话:由 conversation-list 主动调用(list 先写好 currentChatId 再调本函数)──
@@ -339,12 +356,16 @@ export function createMessageListStore(deps: MessageListDeps) {
     closeStream()
     resetMessages()
     if (!cid) return
+    const generation = messagesGeneration
     await loadMessages(cid, 1)
+    // 加载期间切换了会话时，不能用旧会话最后一轮触发续流
+    if (generation !== messagesGeneration) return
     const lastMsg = messages.value[messages.value.length - 1]
     if (!lastMsg || (lastMsg.content && lastMsg.content.length > 0)) return
     const recordId = lastMsg.id.replace('_USER', '').replace('_ASSISTANT', '')
     runStream(
       lastMsg,
+      cid,
       () => resumeMessage(cid, recordId),
       (chunk) => {
         const m = messages.value[messages.value.length - 1]
