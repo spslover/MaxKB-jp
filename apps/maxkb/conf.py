@@ -11,12 +11,27 @@ import errno
 
 import logging
 import os
+import secrets
 
 import yaml
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROJECT_DIR = os.path.dirname(BASE_DIR)
 logger = logging.getLogger("maxkb.conf")
+
+LEGACY_INSECURE_SECRET_KEY = "django-insecure-zm^1_^i5)3gp^&0io6zg72&z!a*d=9kf9o2%uft+27l)+t(#3e"
+DEFAULT_ALLOWED_HOSTS = ("localhost", "127.0.0.1", "[::1]")
+INSECURE_CREDENTIAL_DEFAULTS = {
+    "DB_PASSWORD": "Password123@postgres",
+    "REDIS_PASSWORD": "Password123@redis",
+    "S3_ACCESS_KEY": "seaweedfsadmin",
+    "S3_SECRET_KEY": "seaweedfsadmin",
+}
+REQUIRED_CREDENTIAL_KEYS = tuple(INSECURE_CREDENTIAL_DEFAULTS)
+
+
+class ConfigValidationError(ValueError):
+    """Raised when security-critical configuration is missing or insecure."""
 
 
 class Config(dict):
@@ -25,7 +40,7 @@ class Config(dict):
         "DB_HOST": "127.0.0.1",
         "DB_PORT": 5432,
         "DB_USER": "root",
-        "DB_PASSWORD": "Password123@postgres",
+        "DB_PASSWORD": "",
         "DB_ENGINE": "dj_db_conn_pool.backends.postgresql",
         "DB_MAX_OVERFLOW": 80,
         "LOCAL_MODEL_HOST": "127.0.0.1",
@@ -40,7 +55,7 @@ class Config(dict):
         # 端口
         "REDIS_PORT": 6379,
         # 密码
-        "REDIS_PASSWORD": "Password123@redis",
+        "REDIS_PASSWORD": "",
         # 库
         "REDIS_DB": 0,
         # 最大连接数
@@ -49,8 +64,8 @@ class Config(dict):
         "EXTERNAL_LOCALE_PATH": "/opt/maxkb/local/locales",
         "FILE_AUTH": "1",
         # S3 配置
-        "S3_ACCESS_KEY": "seaweedfsadmin",
-        "S3_SECRET_KEY": "seaweedfsadmin",
+        "S3_ACCESS_KEY": "",
+        "S3_SECRET_KEY": "",
         "S3_ENDPOINT": "http://127.0.0.1:8333",
         "S3_BUCKET_NAME": "maxkb",
         # 向量库：VECTOR_STORE_NAME 显式指定优先；未指定时按 MILVUS_URI 有无自动判断
@@ -62,8 +77,83 @@ class Config(dict):
         "MILVUS_TOKEN": "",
     }
 
+    @staticmethod
+    def _parse_bool(value) -> bool:
+        if isinstance(value, bool):
+            return value
+        if isinstance(value, (int, float)):
+            return bool(value)
+        if isinstance(value, str):
+            return value.strip().lower() in ("1", "true", "yes", "on")
+        return False
+
     def get_debug(self) -> bool:
-        return self.get("DEBUG") if "DEBUG" in self else True
+        return self._parse_bool(self.get("DEBUG", False))
+
+    def get_serve_static_files(self) -> bool:
+        return self._parse_bool(self.get("SERVE_STATIC_FILES", True))
+
+    def get_tiktoken_cache_dir(self) -> str:
+        configured = self.get("TIKTOKEN_CACHE_DIR")
+        return (
+            str(configured)
+            if configured
+            else os.path.join(PROJECT_DIR, "model", "tokenizer", "openai-tiktoken-cl100k-base")
+        )
+
+    def get_tokenizer_model_path(self) -> str:
+        configured = self.get("TOKENIZER_MODEL_PATH")
+        return (
+            str(configured)
+            if configured
+            else os.path.join(PROJECT_DIR, "model", "tokenizer", "models--bert-base-cased")
+        )
+
+    def get_secret_key(self) -> str:
+        configured = self.get("SECRET_KEY") or os.environ.get("MAXKB_SECRET_KEY")
+        secret_key = str(configured).strip() if configured else ""
+        if secret_key and secret_key != LEGACY_INSECURE_SECRET_KEY:
+            return secret_key
+        if self.get_debug():
+            generated = secrets.token_urlsafe(64)
+            self["SECRET_KEY"] = generated
+            logger.warning("SECRET_KEY is not configured; generated an ephemeral development key")
+            return generated
+        raise ConfigValidationError(
+            "SECRET_KEY is missing or uses the insecure legacy value; configure MAXKB_SECRET_KEY"
+        )
+
+    def get_allowed_hosts(self) -> list[str]:
+        raw = self.get("ALLOWED_HOSTS")
+        if raw is None or (isinstance(raw, str) and not raw.strip()):
+            return list(DEFAULT_ALLOWED_HOSTS)
+        if isinstance(raw, str):
+            hosts = [host.strip() for host in raw.split(",") if host.strip()]
+        elif isinstance(raw, (list, tuple)):
+            hosts = [str(host).strip() for host in raw if str(host).strip()]
+        else:
+            raise ConfigValidationError("ALLOWED_HOSTS must be a comma-separated string or list")
+        return hosts or list(DEFAULT_ALLOWED_HOSTS)
+
+    def validate_security(self) -> None:
+        debug = self.get_debug()
+        self.get_secret_key()
+        allowed_hosts = self.get_allowed_hosts()
+        if not debug and "*" in allowed_hosts:
+            raise ConfigValidationError(
+                "ALLOWED_HOSTS must not contain wildcard '*' when DEBUG is false; configure explicit hosts"
+            )
+        if debug:
+            return
+        problems = []
+        for key in REQUIRED_CREDENTIAL_KEYS:
+            value = str(self.get(key) or "").strip()
+            if not value:
+                problems.append(f"{key} is empty")
+            elif value == INSECURE_CREDENTIAL_DEFAULTS[key]:
+                problems.append(f"{key} uses the insecure placeholder default")
+        if problems:
+            raise ConfigValidationError("Insecure production credentials: " + "; ".join(problems))
 
     def get_time_zone(self) -> str:
         return self.get("TIME_ZONE") if "TIME_ZONE" in self else "Asia/Shanghai"

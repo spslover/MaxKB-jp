@@ -5,10 +5,11 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from django.db import connection
-from django.test import TestCase, TransactionTestCase
+from django.test import TestCase
 
 from chat.serializers.chat import ChatSerializers
 from common.exception.app_exception import AppApiException
+from common.tests.seed_data import SeedDataTransactionTestCase
 from system_manage.models.chat_user_token_quota import ChatUserTokenQuota, QuotaType
 
 
@@ -128,7 +129,7 @@ class ChatUserQuotaAvailabilityTests(TestCase):
             ChatUserTokenQuota.check_available("user-1")
 
 
-class ChatUserQuotaConsumeTests(TransactionTestCase):
+class ChatUserQuotaConsumeTests(SeedDataTransactionTestCase):
     def test_recording_over_limit_does_not_raise(self):
         """记录实际用量时即使超出上限也不抛异常，并如实累计，保证对话记录能落库。"""
         ChatUserTokenQuota.objects.create(

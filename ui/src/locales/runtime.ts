@@ -11,6 +11,7 @@ type JsonFetcher = (url: string, init?: RequestInit) => Promise<Response>
 
 const runtimeLocaleMessages = new Map<string, Record<string, unknown>>()
 const LOCALE_CODE_PATTERN = /^[a-z]{2,3}(?:-[a-z0-9]{1,8})*$/i
+const builtinLocaleCodes = new Set(Array.from(BUILTIN_LOCALE_CODES, (code) => code.toLowerCase()))
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -42,7 +43,15 @@ export async function loadRuntimeLocales(baseUrl: string, fetcher: JsonFetcher =
   }
   if (!isRecord(index) || !Array.isArray(index.locales)) return
 
-  const localeCodes = [...new Set(index.locales.filter(isRuntimeLocaleCode))].filter((locale) => !BUILTIN_LOCALE_CODES.has(locale))
+  const seen = new Set<string>()
+  const localeCodes: string[] = []
+  for (const locale of index.locales) {
+    if (!isRuntimeLocaleCode(locale)) continue
+    const key = locale.toLowerCase()
+    if (builtinLocaleCodes.has(key) || seen.has(key)) continue
+    seen.add(key)
+    localeCodes.push(locale)
+  }
   const packages = await Promise.all(
     localeCodes.map(async (locale): Promise<RuntimeLocalePackage | null> => {
       try {

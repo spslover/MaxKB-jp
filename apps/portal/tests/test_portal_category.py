@@ -4,12 +4,13 @@ from unittest.mock import patch
 from uuid import uuid4
 
 from django.db import connection
-from django.test import TestCase, TransactionTestCase
+from django.test import TestCase
 from rest_framework import serializers
 
 from application.models import Application, ApplicationAccessToken, ApplicationFolder
 from chat.serializers.portal import PortalApplicationSerializer
 from common.exception.app_exception import AppApiException
+from common.tests.seed_data import SeedDataTransactionTestCase
 from portal.models import PortalCategory, PortalCategoryApplication
 from portal.serializers.category import (
     PortalCategoryApplicationQuerySerializer,
@@ -266,7 +267,7 @@ class PortalCategoryPortalTests(PortalCategoryTestMixin, TestCase):
         self.assertEqual(empty_result["total"], 0)
 
 
-class PortalCategoryConcurrencyTests(TransactionTestCase):
+class PortalCategoryConcurrencyTests(SeedDataTransactionTestCase):
     def test_concurrent_creation_assigns_unique_sort_orders(self):
         PortalCategory.objects.create(name="existing", sort_order=0)
         original_create = PortalCategory.objects.create

@@ -4,15 +4,21 @@
 负责外置语言包的部署、编译和管理
 """
 
-import os
-import json
-import shutil
-import zipfile
-import subprocess
 import filecmp
-
+import json
+import os
+import re
+import shutil
+import subprocess
+import zipfile
 
 from common.utils.logger import maxkb_logger as logger
+
+LOCALE_NAME_PATTERN = re.compile(r"^[A-Za-z]{2,3}(?:[-_][A-Za-z0-9]{1,8})*$")
+
+
+def is_valid_locale_name(name: str) -> bool:
+    return bool(name and LOCALE_NAME_PATTERN.match(name))
 
 
 class LocaleManager:
@@ -58,11 +64,15 @@ class LocaleManager:
         logger.info(f"Scanning external locales from: {self.external_locale_path}")
 
         deployed_count = 0
-        for item in os.listdir(self.external_locale_path):
+        for item in sorted(os.listdir(self.external_locale_path)):
             if item.startswith("."):
                 continue
 
             item_path = os.path.join(self.external_locale_path, item)
+            archive_name = item[:-4] if item.endswith(".zip") else item
+            if not is_valid_locale_name(archive_name):
+                logger.warning(f"Skip invalid locale package name: {item}")
+                continue
 
             try:
                 if item.endswith(".zip"):
@@ -109,8 +119,9 @@ class LocaleManager:
         po_file = None
         json_file = None
 
-        for root, _, files in os.walk(folder_path):
-            for file in files:
+        for root, dirs, files in os.walk(folder_path):
+            dirs.sort()
+            for file in sorted(files):
                 if file.endswith(".po") and po_file is None:
                     po_file = os.path.join(root, file)
                 elif file.endswith(".json") and json_file is None:
@@ -124,13 +135,30 @@ class LocaleManager:
 
         return self._deploy_files(lang_code, po_src=po_file, json_src=json_file)
 
+    @staticmethod
+    def _parse_json_content(json_content):
+        if json_content is None:
+            return None
+        try:
+            data = json.loads(json_content.decode("utf-8") if isinstance(json_content, bytes) else json_content)
+        except (TypeError, ValueError, UnicodeDecodeError):
+            return None
+        return data if isinstance(data, dict) else None
+
     def _deploy_files(self, lang_code: str, po_content=None, json_content=None, po_src=None, json_src=None) -> bool:
         """
         部署单个语言包的文件
 
         Returns:
-            bool: PO 文件是否发生变化
+            bool: 是否成功部署
         """
+        if json_content is None and json_src and os.path.isfile(json_src):
+            with open(json_src, "rb") as f:
+                json_content = f.read()
+        if self._parse_json_content(json_content) is None:
+            logger.warning(f"Skip locale {lang_code}: invalid JSON locale resource")
+            return False
+
         po_changed = False
 
         # 部署 PO 文件
@@ -161,11 +189,11 @@ class LocaleManager:
             logger.info(f"Compiled MO file for {lang_code}")
 
         # 部署 JSON 文件
-        self._deploy_json_files(lang_code, json_content=json_content, json_src=json_src)
+        json_deployed = self._deploy_json_files(lang_code, json_content=json_content)
 
-        return po_changed
+        return bool(po_changed or json_deployed)
 
-    def _deploy_json_files(self, lang_code: str, json_content=None, json_src=None):
+    def _deploy_json_files(self, lang_code: str, json_content=None, json_src=None) -> bool:
         """部署 JSON 文件到静态目录（只写入 admin，然后复制到 chat）"""
         file_name = f"{lang_code.replace('_', '-')}.json"
 
@@ -173,9 +201,9 @@ class LocaleManager:
             with open(json_src, "rb") as f:
                 json_content = f.read()
 
-        if json_content is None:
+        if self._parse_json_content(json_content) is None:
             logger.warning(f"Skip JSON deploy for {lang_code}: no valid source")
-            return
+            return False
 
         # 只写入 admin 目录
         admin_static_dir = self.static_locales_dirs[0]
@@ -185,6 +213,7 @@ class LocaleManager:
         with open(static_json_dest, "wb") as f:
             f.write(json_content)
         logger.info(f"Deployed JSON file to: {static_json_dest}")
+        return True
 
     def _write_static_index(self):
         """生成静态目录的 index.json 并同步到 chat 目录"""
@@ -193,7 +222,7 @@ class LocaleManager:
         if not os.path.exists(admin_static_dir):
             return
 
-        json_files = [f for f in os.listdir(admin_static_dir) if f.endswith(".json") and f != "index.json"]
+        json_files = sorted(f for f in os.listdir(admin_static_dir) if f.endswith(".json") and f != "index.json")
 
         # 为 admin 目录生成 index.json
         index_file = os.path.join(admin_static_dir, "index.json")
@@ -228,6 +257,7 @@ class LocaleManager:
             subprocess.run(["msgfmt", po_file, "-o", mo_file], check=True)
         except FileNotFoundError:
             import polib
+
             po = polib.pofile(po_file)
             po.save_as_mofile(mo_file)
             logger.info(f"Compiled {po_file} to {mo_file} using polib")

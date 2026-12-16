@@ -9,7 +9,7 @@ from celery.signals import worker_init, worker_ready, worker_shutdown, after_set
 from django.core.cache import cache
 from django_apscheduler.models import DjangoJob
 
-from common.utils.logger import maxkb_logger
+from common.utils.logger import SensitiveDataFilter, maxkb_logger
 from .decorator import get_after_app_ready_tasks, get_after_app_shutdown_clean_tasks
 from .logger import CeleryThreadTaskFileHandler
 
@@ -111,18 +111,20 @@ def add_celery_logger_handler(sender=None, logger=None, loglevel=None, format=No
     task_handler.setLevel(loglevel)
     formatter = logging.Formatter(format)
     task_handler.setFormatter(formatter)
+    task_handler.addFilter(SensitiveDataFilter())
     logger.addHandler(task_handler)
+    for handler in logger.handlers:
+        if not any(isinstance(filter_, SensitiveDataFilter) for filter_ in handler.filters):
+            handler.addFilter(SensitiveDataFilter())
 
 
 @task_revoked.connect
 def on_task_revoked(request, terminated, signum, expired, **kwargs):
-    maxkb_logger.info("task_revoked", terminated)
+    maxkb_logger.info(f"task_revoked terminated={terminated} signum={signum} expired={expired}")
 
 
 @task_prerun.connect
 def on_taskaa_start(sender, task_id, **kwargs):
     pass
     # sender.update_state(state='REVOKED',
-
-
-#                     meta={'exc_type': 'Exception', 'exc': 'Exception', 'message': '暂停任务', 'exc_message': ''})
+    #                     meta={'exc_type': 'Exception', 'exc': 'Exception', 'message': '暂停任务', 'exc_message': ''})

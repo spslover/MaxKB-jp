@@ -10,9 +10,11 @@
 import json
 import os
 from abc import ABC, abstractmethod
+from uuid import UUID
 from typing import Dict, List
 
 import uuid_utils.compat as uuid
+from psycopg import sql as psycopg_sql
 from django.contrib.postgres.search import SearchVector
 from django.db.models import QuerySet, Value
 from django.utils.translation import gettext_lazy as _
@@ -45,28 +47,55 @@ class PGVector(BaseVectorStore):
     def vector_create(self):
         return True
 
+    @staticmethod
+    def _normalize_knowledge_id(knowledge_id) -> str:
+        try:
+            return str(UUID(str(knowledge_id)))
+        except (AttributeError, TypeError, ValueError) as exc:
+            raise ValueError("Invalid knowledge ID for vector index") from exc
+
     def ensure_knowledge_index(self, knowledge_id: str, dim: int = None):
         # pgvector 按 knowledge_id 建局部 HNSW 索引，超过 2000 维不建
-        sql = f"SELECT indexname, indexdef FROM pg_indexes WHERE tablename = 'embedding' AND indexname = 'embedding_hnsw_idx_{knowledge_id}'"
-        index = sql_execute(sql, [])
+        knowledge_id = self._normalize_knowledge_id(knowledge_id)
+        index_name = f"embedding_hnsw_idx_{knowledge_id}"
+        index = sql_execute(
+            "SELECT indexname, indexdef FROM pg_indexes WHERE tablename = 'embedding' AND indexname = %s",
+            [index_name],
+        )
         if not index:
-            sql = f"SELECT vector_dims(embedding) AS dims FROM embedding WHERE knowledge_id = '{knowledge_id}' LIMIT 1"
-            result = sql_execute(sql, [])
+            result = sql_execute(
+                "SELECT vector_dims(embedding) AS dims FROM embedding WHERE knowledge_id = %s LIMIT 1",
+                [knowledge_id],
+            )
             if len(result) == 0:
                 return
-            dims = result[0]["dims"]
+            dims = result[0].get("dims")
+            if dims is None:
+                return
+            dims = int(dims)
             # 超过2000维度不创建索引，pgvector hnsw索引不支持超过2000维度
-            if dims < 2000:
-                sql = f"""CREATE INDEX "embedding_hnsw_idx_{knowledge_id}" ON embedding USING hnsw ((embedding::vector({dims})) vector_cosine_ops) WHERE knowledge_id = '{knowledge_id}'"""
-                update_execute(sql, [])
+            if 0 < dims < 2000:
+                create_sql = psycopg_sql.SQL(
+                    "CREATE INDEX {} ON embedding USING hnsw ((embedding::vector({})) vector_cosine_ops) "
+                    "WHERE knowledge_id = {}::uuid"
+                ).format(
+                    psycopg_sql.Identifier(index_name),
+                    psycopg_sql.Literal(dims),
+                    psycopg_sql.Placeholder(),
+                )
+                update_execute(create_sql, [knowledge_id])
                 maxkb_logger.info(f"Created index for knowledge ID: {knowledge_id}")
 
     def drop_knowledge_index(self, knowledge_id: str):
-        sql = f"SELECT indexname, indexdef FROM pg_indexes WHERE tablename = 'embedding' AND indexname = 'embedding_hnsw_idx_{knowledge_id}'"
-        index = sql_execute(sql, [])
+        knowledge_id = self._normalize_knowledge_id(knowledge_id)
+        index_name = f"embedding_hnsw_idx_{knowledge_id}"
+        index = sql_execute(
+            "SELECT indexname, indexdef FROM pg_indexes WHERE tablename = 'embedding' AND indexname = %s",
+            [index_name],
+        )
         if index:
-            sql = f'DROP INDEX "embedding_hnsw_idx_{knowledge_id}"'
-            update_execute(sql, [])
+            drop_sql = psycopg_sql.SQL("DROP INDEX IF EXISTS {}").format(psycopg_sql.Identifier(index_name))
+            update_execute(drop_sql, [])
             maxkb_logger.info(f"Dropped index for knowledge ID: {knowledge_id}")
 
     def _save(

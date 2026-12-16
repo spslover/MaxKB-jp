@@ -13,11 +13,20 @@ import threading
 import time
 from typing import List, Dict, Optional, Callable
 
+from django.utils.translation import gettext_lazy as _
+
 from application.workflow.common import Workflow, WorkflowType, Node, get_node_parameters
+from application.workflow.concurrency import (
+    get_limiter,
+    get_node_timeout_seconds,
+    get_run_timeout_seconds,
+)
 from application.workflow.i_node import INode, Signal
 from application.workflow.message.struct.content import Content
 
 from application.workflow.status import Status
+from common.exception.app_exception import AppApiException
+from common.utils.logger import maxkb_logger
 from common.utils.prompt_template import render_prompt
 
 # context 中记录已执行结束节点的保留 key
@@ -71,12 +80,44 @@ class WorkflowManage:
         self.details = {"position": {}, "details": {}}
         self.start_node = get_start_node(workflow, self)
         self.start_time = time.time()
+        self._run_lease = None
+        self._limiter = None
+        self._timeout_timer = None
+        self._deadline = None
+
+    def _get_workspace_id(self):
+        if isinstance(self.parameters, dict):
+            workspace_id = self.parameters.get("workspace_id")
+            if workspace_id:
+                return str(workspace_id)
+        return None
 
     def run(self):
         """
         工作流执行
         @return: None
         """
+        if self._run_lease is None:
+            limiter = get_limiter()
+            lease = limiter.acquire(self._get_workspace_id())
+            if lease is None:
+                error = AppApiException(429, _("Too many concurrent workflow runs, please retry later"))
+                maxkb_logger.warning(
+                    "Workflow run rejected by concurrency limit (workspace=%s)",
+                    self._get_workspace_id(),
+                )
+                self.error = error
+                self.done = True
+                self.end(error)
+                return
+            self._limiter = limiter
+            self._run_lease = lease
+            timeout = get_run_timeout_seconds()
+            if timeout > 0:
+                self._deadline = time.monotonic() + timeout
+                self._timeout_timer = threading.Timer(timeout, self._on_run_timeout)
+                self._timeout_timer.daemon = True
+                self._timeout_timer.start()
         self.nodes.append(self.start_node)
         self.node_dict = {node.node.id: node for node in self.nodes}
         self.mark_node_started(self.start_node.node.id)
@@ -84,6 +125,38 @@ class WorkflowManage:
 
     def _run(self, node):
         node.run()
+
+    def _on_run_timeout(self):
+        with self._lock:
+            if self.done:
+                return
+            if self.error is None:
+                self.error = AppApiException(504, _("Workflow execution timed out"))
+        if self._limiter is not None:
+            self._limiter.record_timeout()
+        maxkb_logger.warning(
+            "Workflow execution timed out (workspace=%s)",
+            self._get_workspace_id(),
+        )
+        self.cancel()
+        self.assertion_end(error=self.error)
+
+    def _on_node_timeout(self, node):
+        with self._lock:
+            if self.done or node.status not in (Status.RUNNING, Status.BEFORE_RUNNING):
+                return
+            if self.error is None:
+                node_name = node.get_node_name() if hasattr(node, "get_node_name") else None
+                node_name = node_name or getattr(node.node, "properties", {}).get("stepName") or node.node.id
+                self.error = AppApiException(504, _("Workflow node execution timed out: {node}").format(node=node_name))
+        if self._limiter is not None:
+            self._limiter.record_node_timeout()
+        maxkb_logger.warning("Workflow node execution timed out (node=%s)", getattr(node, "id", None))
+        try:
+            node.cancel()
+        except Exception:
+            pass
+        self.assertion_end(error=self.error)
 
     def next_nodes(self, nodes: Optional[List[Node]]):
         """
@@ -189,7 +262,26 @@ class WorkflowManage:
         return node_context.get(key)
 
     def _run_async(self, node):
-        t = threading.Thread(target=lambda: self._run(node))
+        limiter = self._limiter
+        if limiter is not None:
+            limiter.node_thread_started()
+        node_timeout = get_node_timeout_seconds()
+        node_timer = None
+        if node_timeout > 0:
+            node_timer = threading.Timer(node_timeout, self._on_node_timeout, args=(node,))
+            node_timer.daemon = True
+            node_timer.start()
+
+        def run_node():
+            try:
+                self._run(node)
+            finally:
+                if node_timer is not None:
+                    node_timer.cancel()
+                if limiter is not None:
+                    limiter.node_thread_finished()
+
+        t = threading.Thread(target=run_node, name=f"maxkb-workflow-node-{node.node.id}", daemon=True)
         t.start()
         return t
 
@@ -213,6 +305,14 @@ class WorkflowManage:
         工作流输出结束的时候调用
         @return: None
         """
+        timer = self._timeout_timer
+        self._timeout_timer = None
+        if timer is not None:
+            timer.cancel()
+        lease = self._run_lease
+        self._run_lease = None
+        if lease is not None:
+            lease.release()
         self.call_back.on_complete(self, error)
 
     def get_parameters(self):

@@ -16825,3 +16825,11 @@ msgstr "Target portal category does not exist"
 #: apps/portal/views/category.py
 msgid "Unlink applications from a portal category"
 msgstr "Unlink applications from a portal category"
+
+#: apps/knowledge/services/vector_consistency.py
+msgid "Vector consistency tools require the Milvus vector store"
+msgstr "Vector consistency tools require the Milvus vector store"
+
+#: apps/knowledge/services/vector_consistency.py
+msgid "Knowledge has no embedding model configured"
+msgstr "Knowledge has no embedding model configured"

@@ -1,6 +1,6 @@
 # 国际化规则
 
-本文维护 `src/locales` 的目录、命名空间、文案归属和使用规则。内置 `zh-CN`、`zh-Hant`、`en-US`，支持部署外置语言包；默认语言及缺失文案回退为简体中文。
+本文维护 `src/locales` 的目录、命名空间、文案归属和使用规则。内置 `zh-CN`、`zh-Hant`、`en-US`，支持部署外置语言包（例如日语 `ja-JP` 文件夹或 ZIP：包含 `.po` 与带 `lang` 字段的 `ja-JP.json`）；默认语言及缺失文案回退为简体中文。
 文档描述当前实现，不作为翻译进度清单；页面行为、组件接口和画布协议分别见 [页面规则](../views/VIEW_README.md)、[组件规则](../components/COMPONENT_README.md)、[工作流规则](../workflow-canvas/WORKFLOW_README.md)。
 
 ## 目录与命名空间

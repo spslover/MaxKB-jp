@@ -16567,3 +16567,11 @@ msgstr "目標門戶分類不存在"
 #: apps/portal/views/category.py
 msgid "Unlink applications from a portal category"
 msgstr "取消門戶分類與智能體的關聯"
+
+#: apps/knowledge/services/vector_consistency.py
+msgid "Vector consistency tools require the Milvus vector store"
+msgstr "向量一致性工具需要啟用 Milvus 向量庫"
+
+#: apps/knowledge/services/vector_consistency.py
+msgid "Knowledge has no embedding model configured"
+msgstr "知識庫未配置向量模型"

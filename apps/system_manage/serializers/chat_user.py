@@ -752,7 +752,10 @@ class ChatUserLanguageSerializer(serializers.Serializer):
         self.is_valid(raise_exception=True)
         language = self.data.get("language")
         support_languages = [language_code for language_code, _language_name in CONFIG.get_languages()]
-        if language not in support_languages:
+        from common.locale.config_helper import LocaleConfigHelper
+
+        resolved_language = LocaleConfigHelper.resolve_language_code(language, CONFIG.get_languages())
+        if resolved_language is None:
             raise AppApiException(500, _("language only support:") + ",".join(support_languages))
-        QuerySet(ChatUser).filter(id=user_id).update(language=language)
+        QuerySet(ChatUser).filter(id=user_id).update(language=resolved_language)
         return True

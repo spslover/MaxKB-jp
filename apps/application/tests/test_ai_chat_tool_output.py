@@ -16,6 +16,7 @@ from application.workflow.message.struct.text_content import TextContent
 from application.workflow.message.struct.tool_content import ToolContent
 from application.workflow.nodes.ai_chat_node import agent as agent_module
 from application.workflow.nodes.ai_chat_node.ai_chat_node import AIChatNode
+from application.workflow.nodes.ai_chat_node.token_ledger import TokenLedger
 from application.workflow.status import Status
 
 
@@ -24,23 +25,31 @@ class AIChatToolOutputTests(SimpleTestCase):
         node = self._new_node(mock_final_context=False)
         node.async_runner.cancel_event.is_set.return_value = True
         error = CancelledException()
+        base_messages = [SystemMessage(content="system"), HumanMessage(content="question")]
+        node.token_ledger.set_base_messages(base_messages)
+        tokenizer = MagicMock()
+        tokenizer.encode.side_effect = lambda text: [1, 2] if text else []
 
-        module = "application.workflow.nodes.ai_chat_node.ai_chat_node"
+        module = "application.workflow.nodes.ai_chat_node.token_ledger"
         with (
             patch(f"{module}.count_local_tokens", return_value=(4, 2)) as count_local_tokens,
+            patch(f"{module}.TokenizerManage.get_tokenizer", return_value=tokenizer),
             self.assertRaises(CancelledException) as raised,
         ):
-            self._run_messages(
-                [AIMessageChunk(content="partial answer")],
-                node=node,
-                complete_error=error,
-            )
+            try:
+                self._run_messages(
+                    [AIMessageChunk(content="partial answer")],
+                    node=node,
+                    complete_error=error,
+                )
+            finally:
+                node._write_token_usage()
 
         self.assertIs(raised.exception, error)
         self.assertEqual((node.data["message_tokens"], node.data["answer_tokens"]), (4, 2))
         self.assertEqual(node.data["reasoning_content"], "")
         self.assertEqual(node.write_context.call_args.args, ("answer", "partial answer"))
-        count_local_tokens.assert_called_once_with([], "partial answer")
+        count_local_tokens.assert_called_once_with(base_messages, "")
 
     def test_model_content_blocks_and_complete_tool_calls_preserve_answer_and_history(self):
         for message_type in (AIMessage, AIMessageChunk):
@@ -58,7 +67,7 @@ class AIChatToolOutputTests(SimpleTestCase):
                     [message, ToolMessage(content="晴", tool_call_id="call_city", name="lookup")]
                 )
                 self.assertEqual("".join(item.content for item in output if isinstance(item, TextContent)), "你好")
-                self.assertEqual(node._write_final_context.call_args.args[3], "你好")
+                self.assertEqual(node._write_final_context.call_args.args[0], "你好")
                 cards = [item for item in output if isinstance(item, ToolContent)]
                 self.assertEqual(len(cards), 2)
                 self.assertEqual(json.loads(cards[0].arguments), {"city": "上海"})
@@ -72,16 +81,19 @@ class AIChatToolOutputTests(SimpleTestCase):
         node.get_node_id = MagicMock(return_value="ai")
         node.get_node_name = MagicMock(return_value="AI")
         node._check_cancelled = MagicMock()
-        node.write = MagicMock()
+        node.data = {}
+        node.token_ledger = TokenLedger()
+        node.display_setting = {"text": True, "reasoning": False, "tool": True}
+        node.workflow_manage = MagicMock()
+        node.write_context = MagicMock()
         if mock_final_context:
             node._write_final_context = MagicMock()
-        else:
-            node.data = {}
-            node.write_context = MagicMock()
         return node
 
     def _run_messages(self, messages=(), *, enabled=True, emit=None, node=None, complete_error=None):
         node = node or self._new_node()
+        node.display_setting["text"] = True
+        node.display_setting["tool"] = enabled
 
         def run_agent(_model, _system, _messages, _servers, callback, *_args, **_kwargs):
             if emit:
@@ -97,6 +109,7 @@ class AIChatToolOutputTests(SimpleTestCase):
             patch(f"{module}.get_application_tools", return_value=[]),
             patch(f"{module}.get_mcp_servers", return_value={}),
             patch(f"{module}.ToolExecutor"),
+            patch("common.utils.workflow_reference.require_workflow_tools"),
             patch(f"{module}.create_agent", side_effect=run_agent),
         ):
             handled = node._handle_mcp(
@@ -107,7 +120,6 @@ class AIChatToolOutputTests(SimpleTestCase):
                 tool_ids=[],
                 application_ids=[],
                 skill_tool_ids=["skill"],
-                mcp_output_enable=enabled,
                 chat_model=MagicMock(),
                 system_prompt=SystemMessage(content="system"),
                 message_list=[],
@@ -115,10 +127,9 @@ class AIChatToolOutputTests(SimpleTestCase):
                 chat_id="chat",
                 workspace_id="workspace",
                 workflow_type=WorkflowType.APPLICATION,
-                is_result=True,
             )
         self.assertTrue(handled)
-        return node, [call.args[0] for call in node.write.call_args_list]
+        return node, [call.args[0] for call in node.workflow_manage.write.call_args_list]
 
     def _display(self, content):
         message = ToolMessage(content=content, tool_call_id="call_tool", name="tool")
@@ -129,7 +140,7 @@ class AIChatToolOutputTests(SimpleTestCase):
         self.assertEqual(cards[0].status, Status.SUCCESS)
         self.assertIsInstance(cards[0].content, str)
         self.assertEqual(message.model_dump(), before)
-        self.assertEqual(node._write_final_context.call_args.args[3], "")
+        self.assertEqual(node._write_final_context.call_args.args[0], "")
         return cards[0]
 
     def test_plain_text_and_json_results_remain_strings_in_cards(self):
@@ -301,7 +312,7 @@ class AIChatToolOutputTests(SimpleTestCase):
         for enabled in (True, False):
             with self.subTest(enabled=enabled):
                 node, output = self._run_messages(enabled=enabled, emit=emit)
-                self.assertEqual(node._write_final_context.call_args.args[3], ordinary.content + "; done")
+                self.assertEqual(node._write_final_context.call_args.args[0], ordinary.content + "; done")
                 self.assertEqual("".join(item.content for item in output), ordinary.content + "; done")
                 self.assertFalse(any(isinstance(item, ToolContent) for item in output))
 
@@ -382,7 +393,7 @@ class AIChatToolOutputTests(SimpleTestCase):
                 self.assertEqual(
                     "".join(item.content for item in output if isinstance(item, TextContent)), "before after"
                 )
-                self.assertEqual(node._write_final_context.call_args.args[3], "before after")
+                self.assertEqual(node._write_final_context.call_args.args[0], "before after")
                 self.assertEqual(message.model_dump(), before)
 
     def test_stream_display_does_not_change_subsequent_graph_state(self):

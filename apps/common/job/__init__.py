@@ -7,9 +7,7 @@
 @desc:
 """
 
-from .clean_chat_job import *
-from .clean_debug_file_job import *
-from .client_access_num_job import *
+from . import clean_chat_job, clean_debug_file_job, client_access_num_job, orphan_audit_job
 from knowledge.services.knowledge_sync_schedule import restore_knowledge_sync_jobs
 
 
@@ -18,4 +16,5 @@ def run():
     clean_chat_job.run()
     clean_debug_file_job.run()
     client_access_num_job.run()
+    orphan_audit_job.run()
     restore_knowledge_sync_jobs()

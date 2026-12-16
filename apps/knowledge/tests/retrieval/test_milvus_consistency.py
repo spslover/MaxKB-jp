@@ -8,9 +8,10 @@ from unittest.mock import patch
 from uuid import uuid4
 
 from django.db import transaction
-from django.test import TestCase, TransactionTestCase
+from django.test import TestCase
 
 from common.exception.app_exception import AppApiException
+from common.tests.seed_data import SeedDataTransactionTestCase
 from knowledge.models import Document, Embedding, Knowledge, KnowledgeFolder, LocalState, Paragraph, SourceType
 from knowledge.vector.milvus_vector import MilvusVector
 from maxkb.const import CONFIG
@@ -177,7 +178,7 @@ class MilvusConsistencyTests(TestCase):
 
 
 @skipUnless(os.environ.get("MILVUS_LIVE_TEST_URL"), "Requires a dedicated disposable Milvus instance")
-class MilvusLiveConsistencyTests(TransactionTestCase):
+class MilvusLiveConsistencyTests(SeedDataTransactionTestCase):
     """Real PostgreSQL + Milvus; only synthetic UUID collections are created and dropped."""
 
     def setUp(self):

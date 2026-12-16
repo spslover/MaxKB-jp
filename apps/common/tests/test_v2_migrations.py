@@ -5,7 +5,7 @@ from copy import deepcopy
 from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
 from django.db.migrations.recorder import MigrationRecorder
-from django.test import TransactionTestCase
+from common.tests.seed_data import SeedDataTransactionTestCase
 
 V2_BRANCH_MIGRATIONS = [
     ("knowledge", "0010_publicfileaccess"),
@@ -29,7 +29,7 @@ V3_MIGRATIONS = [
 ]
 
 
-class V2MigrationUpgradeTests(TransactionTestCase):
+class V2MigrationUpgradeTests(SeedDataTransactionTestCase):
     def setUp(self):
         executor = MigrationExecutor(connection)
         self.latest = executor.loader.graph.leaf_nodes()

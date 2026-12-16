@@ -4,11 +4,12 @@ import threading
 from uuid import uuid4
 
 from django.db import connection
-from django.test import TestCase, TransactionTestCase
+from django.test import TestCase
 
 from application.models import Application, ApplicationAccessToken, ApplicationChatUserStats, ApplicationFolder
 from chat.serializers.chat import ChatSerializers
 from common.exception.app_exception import AppChatNumOutOfBoundsFailed
+from common.tests.seed_data import SeedDataTransactionTestCase
 
 
 def create_application(access_num):
@@ -76,7 +77,7 @@ class IntradayAccessNumTests(TestCase):
         serializer(self.app, self.user_id).is_valid_intraday_access_num()
 
 
-class IntradayAccessNumConcurrencyTests(TransactionTestCase):
+class IntradayAccessNumConcurrencyTests(SeedDataTransactionTestCase):
     def test_concurrent_requests_cannot_exceed_limit(self):
         """并发请求下放行数不超过当日上限。"""
         app = create_application(access_num=3)

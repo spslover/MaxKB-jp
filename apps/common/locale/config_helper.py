@@ -1,4 +1,3 @@
-# apps/common/locale/config_helper.py
 """
 语言配置助手
 为 Config 类提供语言相关的辅助方法
@@ -56,6 +55,25 @@ class LocaleConfigHelper:
     }
 
     DEFAULT_LANGUAGES = [("en", "English"), ("zh", "中文简体"), ("zh-hant", "中文繁体")]
+
+    @staticmethod
+    def resolve_language_code(language: str, languages: List[Tuple[str, str]]) -> str | None:
+        """Resolve a user supplied locale (ja_jp / JA-jp) to a configured language code."""
+        if not language:
+            return None
+        normalized = str(language).strip().replace("_", "-")
+        if not normalized:
+            return None
+        lowered = normalized.lower()
+        codes = [code for code, _name in languages]
+        for code in codes:
+            if str(code).lower() == lowered:
+                return code
+        base_code = lowered.split("-", 1)[0]
+        matches = [code for code in codes if str(code).lower().split("-", 1)[0] == base_code]
+        if len(matches) == 1:
+            return matches[0]
+        return None
 
     @staticmethod
     def get_languages(config_object, project_dir: str) -> List[Tuple[str, str]]:
@@ -151,10 +169,12 @@ class LocaleConfigHelper:
         if not os.path.isdir(locales_dir):
             return
 
-        for lang_dir in os.listdir(locales_dir):
+        for lang_dir in sorted(os.listdir(locales_dir)):
+            if lang_dir.startswith("."):
+                continue
             lang_path = os.path.join(locales_dir, lang_dir)
             if os.path.isdir(lang_path):
-                # 将目录名转换为标准语言代码格式 (zh_CN -> zh-cn, en_US -> en-us)
+                # 将目录名转换为标准语言代码格式 (zh_CN -> zh-CN, en_US -> en-US)
                 lang_code = lang_dir.replace("_", "-")
 
                 # 获取显示名称（优先级：自定义 > 标准映射 > 目录名）
@@ -174,7 +194,7 @@ class LocaleConfigHelper:
                         display_name = lang_dir
 
                 # 同时注册完整代码和基础代码，实现前后端兼容
-                # 例如：目录名为 ja_JP，会同时注册 'ja-jp' 和 'ja'
+                # 例如：目录名为 ja_JP，会同时注册 'ja-JP' 和 'ja'
                 languages_dict[lang_code] = display_name
 
                 # 如果语言代码包含地区信息，同时注册基础代码

@@ -267,9 +267,32 @@ class MilvusVector(BaseVectorStore):
                 }
             )
         if not is_the_task_interrupted():
+            created_ids = [str(obj.id) for obj in embedding_objs]
             QuerySet(Embedding).bulk_create(embedding_objs) if embedding_objs else None
-            self._upsert_records(kid, records)
+            try:
+                self._upsert_records(kid, records)
+            except Exception:
+                # Never leave PG metadata rows without a Milvus mirror; a retry/rebuild
+                # starts from a clean slate and partial Milvus batches are rolled back.
+                self._rollback_upserted_batch(kid, created_ids)
+                raise
         return True
+
+    def _rollback_upserted_batch(self, knowledge_id: str, ids: List[str]):
+        if not ids:
+            return
+        try:
+            self._delete_ids(knowledge_id, ids)
+        except Exception as cleanup_error:
+            maxkb_logger.warning(
+                f"Failed to roll back Milvus batch (kid={knowledge_id}, count={len(ids)}): {cleanup_error}"
+            )
+        try:
+            QuerySet(Embedding).filter(id__in=ids).delete()
+        except Exception as cleanup_error:
+            maxkb_logger.error(
+                f"Failed to roll back PG embedding metadata (kid={knowledge_id}, count={len(ids)}): {cleanup_error}"
+            )
 
     def _upsert_records(self, knowledge_id: str, records: List[Dict]):
         if not records:

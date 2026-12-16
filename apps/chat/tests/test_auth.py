@@ -129,7 +129,7 @@ class BaseAuthViewTest(SimpleTestCase):
 
 class ChatUserAccessTokenSourceTest(TestCase):
     def setUp(self):
-        self.folder = ApplicationFolder.objects.create(id="default", name="Default")
+        self.folder, _ = ApplicationFolder.objects.get_or_create(id="default", defaults={"name": "Default"})
         self.application = Application.objects.create(name="OIDC application", folder=self.folder)
         ApplicationAccessToken.objects.create(
             application=self.application,

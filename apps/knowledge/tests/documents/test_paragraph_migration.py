@@ -3,8 +3,9 @@ from queue import Queue
 from time import monotonic, sleep
 
 from common.exception.app_exception import AppApiException
+from common.tests.seed_data import SeedDataTransactionTestCase
 from django.db import connection, connections, transaction
-from django.test import TestCase, TransactionTestCase
+from django.test import TestCase
 from django.utils.translation import gettext as _
 
 from knowledge.models import ContentOrigin, Document, Embedding, File, FileSourceType, Knowledge, KnowledgeFolder
@@ -238,7 +239,7 @@ class ParagraphMigrationTests(TestCase):
         self.assertEqual(self.source.paragraph_set.get(), remaining)
 
 
-class ConcurrentParagraphMigrationTests(TransactionTestCase):
+class ConcurrentParagraphMigrationTests(SeedDataTransactionTestCase):
     def setUp(self):
         KnowledgeFolder.objects.get_or_create(id="default", defaults={"name": "Root"})
         self.knowledge = Knowledge.objects.create(name="Knowledge")
